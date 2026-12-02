@@ -1,0 +1,10 @@
+<div
+  class="codemirror h-full min-h-0"
+  [attr.inert]="isBusy() || opening() ? '' : null"
+></div>
+
+@if (isBusy() && busyMessage(); as message) {
+  <app-editor-busy-overlay [message]="message" />
+} @else if (opening()) {
+  <app-editor-busy-overlay [message]="'editor.busyOpening' | transloco" />
+}

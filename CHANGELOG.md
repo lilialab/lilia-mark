@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-02
+
+### Changed
+
+- 前端框架由 React 迁移至 Angular
+- 功能域整理为 `workbench` / `codemirror` / `preview`
+- Rust 侧目录结构重组
+
+### Notes
+
+- 版本号同步为 `0.3.0`（`package.json` / Tauri / Cargo）
+
 ## [0.2.7] — 2026-11-18
 
 ### Changed

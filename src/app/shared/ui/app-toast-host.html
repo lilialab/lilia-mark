@@ -1,0 +1,79 @@
+@for (item of appToast.items(); track item.id) {
+  <div
+    role="status"
+    class="toast-card"
+    [attr.data-kind]="item.kind"
+    animate.enter="toast-enter"
+    animate.leave="toast-leave"
+    (mouseenter)="appToast.pause(item.id)"
+    (mouseleave)="appToast.resume(item.id)"
+  >
+    @switch (item.kind) {
+      @case ('error') {
+        <svg
+          lucideCircleAlert
+          class="toast-icon"
+          [size]="iconSize"
+          [strokeWidth]="2"
+          aria-hidden="true"
+        ></svg>
+      }
+      @case ('warning') {
+        <svg
+          lucideTriangleAlert
+          class="toast-icon"
+          [size]="iconSize"
+          [strokeWidth]="2"
+          aria-hidden="true"
+        ></svg>
+      }
+      @case ('success') {
+        <svg
+          lucideCircleCheck
+          class="toast-icon"
+          [size]="iconSize"
+          [strokeWidth]="2"
+          aria-hidden="true"
+        ></svg>
+      }
+      @default {
+        <svg
+          lucideInfo
+          class="toast-icon"
+          [size]="iconSize"
+          [strokeWidth]="2"
+          aria-hidden="true"
+        ></svg>
+      }
+    }
+
+    <div class="toast-body">
+      <p class="m-0 font-medium leading-snug">{{ item.title }}</p>
+      @if (item.description; as description) {
+        <p class="m-0 mt-0.5 text-(--app-muted) leading-snug wrap-break-word">{{ description }}</p>
+      }
+      @if (item.action; as action) {
+        <button
+          appButton
+          variant="ghost"
+          [tabFocusable]="true"
+          extraClass="mt-1.5 px-0 text-sm text-(--app-link) hover:bg-transparent hover:text-(--app-link-hover)"
+          (click)="runAction(item.id, action.run)"
+        >
+          {{ action.label }}
+        </button>
+      }
+    </div>
+
+    <button
+      appButton
+      variant="ghost"
+      [tabFocusable]="true"
+      extraClass="toast-dismiss flex size-5 items-center justify-center p-0 text-(--app-fg) hover:bg-(--app-surface-hover)"
+      [attr.aria-label]="'dialog.close' | transloco"
+      (click)="appToast.dismiss(item.id)"
+    >
+      <svg lucideX [size]="12" [strokeWidth]="2" aria-hidden="true"></svg>
+    </button>
+  </div>
+}

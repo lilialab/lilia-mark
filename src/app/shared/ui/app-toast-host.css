@@ -1,0 +1,106 @@
+/* -------------------------------------------------------------------------- */
+/* Enter / leave */
+/* -------------------------------------------------------------------------- */
+
+.toast-enter {
+  animation: toast-enter 200ms ease-out both;
+}
+
+.toast-leave {
+  animation: toast-leave 150ms ease-in both;
+}
+
+@keyframes toast-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-leave {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Card */
+/* -------------------------------------------------------------------------- */
+
+.toast-card {
+  --toast-accent: var(--ctp-blue);
+  pointer-events: auto;
+  position: relative;
+  display: flex;
+  width: max-content;
+  max-width: min(24rem, calc(100vw - 1.5rem));
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: color-mix(in srgb, var(--toast-accent) 10%, color-mix(in srgb, var(--app-bg-raised) 82%, transparent));
+  padding: 0.625rem 0.875rem;
+  color: var(--app-fg);
+  font-size: 0.875rem;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--ctp-crust) 35%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.toast-card[data-kind='error'] {
+  --toast-accent: var(--ctp-red);
+}
+
+.toast-card[data-kind='warning'] {
+  --toast-accent: var(--ctp-yellow);
+}
+
+.toast-card[data-kind='success'] {
+  --toast-accent: var(--ctp-green);
+}
+
+.toast-card[data-kind='info'] {
+  --toast-accent: var(--ctp-blue);
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  color: var(--toast-accent);
+  display: block;
+}
+
+.toast-body {
+  min-width: 0;
+}
+
+.toast-dismiss {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  translate: 35% -35%;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 9999px;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-fg);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--ctp-crust) 40%, transparent);
+  transition: opacity 120ms ease;
+}
+
+.toast-card:hover .toast-dismiss,
+.toast-card:focus-within .toast-dismiss {
+  opacity: 1;
+  pointer-events: auto;
+}
