@@ -1,13 +1,23 @@
 <button
   appButton
   variant="ghost"
-  extraClass="flex size-8 items-center justify-center"
-  [attr.aria-label]="'menu.aria' | transloco"
+  extraClass="relative flex size-8 items-center justify-center"
+  [attr.aria-label]="
+    updateCheck.available()
+      ? ('menu.ariaUpdateAvailable' | transloco)
+      : ('menu.aria' | transloco)
+  "
   aria-haspopup="menu"
   [attr.aria-expanded]="open()"
   (click)="toggle()"
 >
   <svg lucideMenu [size]="iconSize" [strokeWidth]="2" aria-hidden="true"></svg>
+  @if (updateCheck.available()) {
+    <span
+      class="absolute top-0.5 right-0.5 size-1.5 rounded-full bg-(--app-primary)"
+      aria-hidden="true"
+    ></span>
+  }
 </button>
 
 <div
@@ -27,7 +37,7 @@
     ></svg>
     {{ 'menu.new' | transloco }}
   </app-menu-item>
-  <app-menu-item (click)="openFile.emit()">
+  <app-menu-item (click)="workbenchIo.openFile()">
     <svg
       lucideFolderOpen
       appMenuItemIcon
@@ -37,7 +47,7 @@
     ></svg>
     {{ 'menu.open' | transloco }}
   </app-menu-item>
-  <app-menu-item (click)="saveAs.emit()">
+  <app-menu-item (click)="workbenchIo.saveAs()">
     <svg lucideSave appMenuItemIcon [size]="iconSize" [strokeWidth]="2" aria-hidden="true"></svg>
     {{ 'menu.saveAs' | transloco }}
   </app-menu-item>
@@ -73,7 +83,24 @@
   <app-menu-item (click)="startupTiming.emit()">
     {{ 'menu.startupTiming' | transloco }}
   </app-menu-item>
-  <app-menu-item (click)="checkUpdate.emit()">
-    {{ 'menu.checkUpdate' | transloco }}
-  </app-menu-item>
+  @if (updateCheck.available(); as update) {
+    <app-menu-item (click)="updateCheck.openAvailableUpdate()">
+      <svg
+        lucideDownload
+        appMenuItemIcon
+        class="text-(--app-primary)"
+        [size]="iconSize"
+        [strokeWidth]="2"
+        aria-hidden="true"
+      ></svg>
+      <span class="flex min-w-0 items-baseline gap-2">
+        <span class="shrink-0 text-(--app-primary)">{{ 'menu.downloadUpdate' | transloco }}</span>
+        <span class="truncate font-mono text-(--app-primary)">{{ update.latestVersion }}</span>
+      </span>
+    </app-menu-item>
+  } @else {
+    <app-menu-item (click)="updateCheck.checkForUpdates()">
+      {{ 'menu.checkUpdate' | transloco }}
+    </app-menu-item>
+  }
 </div>

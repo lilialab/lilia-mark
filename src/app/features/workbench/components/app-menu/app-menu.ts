@@ -1,6 +1,7 @@
 import { Component, ElementRef, inject, output, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
+  LucideDownload,
   LucideFilePlus,
   LucideFolderOpen,
   LucideKeyboard,
@@ -9,17 +10,20 @@ import {
   LucideSettings,
 } from '@lucide/angular';
 
+import { AppUpdateCheckService } from '@/app/features/workbench/services/app-update-check.service';
+import { WorkbenchIoService } from '@/app/features/workbench/services/workbench-io.service';
 import { WorkbenchStore } from '@/app/features/workbench/workbench.store';
 import { AppButton } from '@/app/shared/directives/app-button';
 
 import { AppMenuItem } from './app-menu-item';
 
-/** 编辑器应用菜单；会话动作走 WorkbenchStore，需对话框的 IO 经 output 交给页面。 */
+/** 编辑器应用菜单；会话 / IO / 更新直调域服务；需页面 overlay 状态的经 output。 */
 @Component({
   selector: 'app-menu',
   imports: [
     AppButton,
     AppMenuItem,
+    LucideDownload,
     LucideFilePlus,
     LucideFolderOpen,
     LucideKeyboard,
@@ -39,16 +43,15 @@ import { AppMenuItem } from './app-menu-item';
 export class AppMenu {
   private readonly host = inject(ElementRef<HTMLElement>);
   readonly workbenchStore = inject(WorkbenchStore);
+  readonly workbenchIo = inject(WorkbenchIoService);
+  readonly updateCheck = inject(AppUpdateCheckService);
   readonly open = signal(false);
   readonly iconSize = 16;
 
-  readonly openFile = output<void>();
-  readonly saveAs = output<void>();
   readonly settings = output<void>();
   readonly shortcuts = output<void>();
   readonly cheatSheet = output<void>();
   readonly startupTiming = output<void>();
-  readonly checkUpdate = output<void>();
 
   toggle(): void {
     this.open.update((value) => !value);

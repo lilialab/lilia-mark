@@ -60,6 +60,7 @@ import { WorkbenchStore } from './workbench.store';
     WorkbenchHotkeysService,
     WorkbenchBlockBrowserShortcutsService,
     ConfirmDialogService,
+    AppUpdateCheckService,
   ],
   imports: [
     AppMenu,
@@ -135,10 +136,6 @@ export class WorkbenchPage {
     markStartupUiReady();
     this.syncActiveCaretFromEditors();
     this.syncPreviewSourceOnActiveTab();
-  }
-
-  checkForUpdates(): void {
-    this.updateCheck.checkForUpdates();
   }
 
   languagePathFor(tab: EditorTab): string {

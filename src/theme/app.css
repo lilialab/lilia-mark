@@ -11,6 +11,8 @@
   --app-surface-hover: var(--ctp-surface1);
   --app-link: var(--ctp-blue);
   --app-link-hover: var(--ctp-sky);
+  /* 产品主色（预览模式顶栏横杠、更新提示等品牌强调） */
+  --app-primary: var(--ctp-mauve);
   --app-warn-bg: color-mix(in srgb, var(--ctp-yellow) 18%, var(--ctp-mantle));
   --app-warn-fg: var(--ctp-yellow);
   --app-warn-border: color-mix(in srgb, var(--ctp-yellow) 45%, var(--ctp-surface1));

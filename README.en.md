@@ -58,8 +58,7 @@ pnpm tauri build  # produce installers
 
 Also:
 
-- `pnpm format` — dprint
-- `pnpm lint` — ESLint
+- `pnpm check` — dprint + ESLint
 - `pnpm test` — Node test runner (tsx)
 
 Stack: Tauri 2 · Angular · TypeScript · CodeMirror 6 · markdown-it. Project conventions live in [`AGENTS.md`](AGENTS.md) (Chinese).

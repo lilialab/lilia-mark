@@ -4,6 +4,7 @@
   },
   "menu": {
     "aria": "菜单",
+    "ariaUpdateAvailable": "菜单，有可用更新",
     "new": "新建",
     "open": "打开",
     "saveAs": "另存为…",
@@ -11,6 +12,7 @@
     "markdownCheatSheet": "Markdown 标记",
     "shortcuts": "快捷键",
     "startupTiming": "启动耗时",
+    "downloadUpdate": "更新",
     "checkUpdate": "检查更新"
   },
   "empty": {
@@ -56,9 +58,6 @@
     "fontSizeInvalid": "字号须为 {{min}}–{{max}} 的整数",
     "formatFailed": "格式化失败",
     "formatUnsupported": "仅支持格式化 JSON 与 Markdown",
-    "updateAvailable": "发现新版本 {{version}}",
-    "updateAvailableHint": "可前往 GitHub Release 下载安装包。",
-    "updateOpen": "打开下载页",
     "updateUpToDate": "已是最新版本（{{version}}）",
     "updateCheckFailed": "检查更新失败"
   },
@@ -68,7 +67,8 @@
     "save": "保存",
     "discard": "不保存",
     "discardChanges": "是否保存对「{{title}}」的更改？",
-    "discardUnsavedTabs": "有 {{count}} 个未保存的文件，退出前是否保存？"
+    "discardUnsavedTabs": "有 {{count}} 个未保存的文件，退出前是否保存？",
+    "cancel": "取消"
   },
   "drag": {
     "releaseToOpen": "松开以打开"

@@ -4,6 +4,7 @@
   },
   "menu": {
     "aria": "Menu",
+    "ariaUpdateAvailable": "Menu, update available",
     "new": "New",
     "open": "Open",
     "saveAs": "Save As…",
@@ -11,6 +12,7 @@
     "markdownCheatSheet": "Markdown reference",
     "shortcuts": "Keyboard shortcuts",
     "startupTiming": "Startup timing",
+    "downloadUpdate": "Update",
     "checkUpdate": "Check for updates"
   },
   "empty": {
@@ -56,9 +58,6 @@
     "fontSizeInvalid": "Font size must be an integer between {{min}} and {{max}}",
     "formatFailed": "Could not format",
     "formatUnsupported": "Formatting is only available for JSON and Markdown",
-    "updateAvailable": "Update available: {{version}}",
-    "updateAvailableHint": "Download the installer from the GitHub release page.",
-    "updateOpen": "Open download page",
     "updateUpToDate": "You're up to date ({{version}})",
     "updateCheckFailed": "Could not check for updates"
   },
@@ -68,7 +67,8 @@
     "save": "Save",
     "discard": "Don't save",
     "discardChanges": "Save changes to “{{title}}”?",
-    "discardUnsavedTabs": "You have {{count}} unsaved file(s). Save before quitting?"
+    "discardUnsavedTabs": "You have {{count}} unsaved file(s). Save before quitting?",
+    "cancel": "Cancel"
   },
   "drag": {
     "releaseToOpen": "Release to open"

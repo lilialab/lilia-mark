@@ -1,13 +1,10 @@
 <div class="relative flex h-full min-h-0 w-full flex-col">
   <app-editor-tab-bar (selectTab)="onSelectTab($event)" (closeTab)="onCloseTab($event)">
     <app-menu
-      (openFile)="workbenchIo.openFile()"
-      (saveAs)="workbenchIo.saveAs()"
       (settings)="settingsOpen.set(true)"
       (shortcuts)="shortcutsOpen.set(true)"
       (cheatSheet)="cheatSheetOpen.set(true)"
       (startupTiming)="startupTimingOpen.set(true)"
-      (checkUpdate)="checkForUpdates()"
     />
   </app-editor-tab-bar>
 

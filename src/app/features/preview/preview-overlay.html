@@ -10,7 +10,7 @@
       class="preview-overlay-motion flex min-h-0 flex-1 flex-col"
       [attr.data-open]="open() ? 'true' : 'false'"
     >
-      <div class="h-1 shrink-0 bg-(--ctp-mauve)" aria-hidden="true"></div>
+      <div class="h-1 shrink-0 bg-(--app-primary)" aria-hidden="true"></div>
       <div class="min-h-0 flex-1 overflow-auto">
         @if (showMarkdown()) {
           @defer (on immediate) {
