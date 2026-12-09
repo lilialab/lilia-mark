@@ -16,6 +16,8 @@ import { tags } from '@lezer/highlight';
 import { highlightActiveLineExclusive } from './active-line-highlight';
 import { editorFoldGutter } from './fold-gutter';
 import { markdownBoldKeymap } from './markdown/markdown-bold';
+import { markdownExpandCommandHighlight } from './markdown/markdown-expand-command-highlight';
+import { markdownExpandCommandKeymap } from './markdown/markdown-expand-commands';
 import { markdownTaskKeymap } from './markdown/markdown-task';
 import { createVscodeSearchPanel } from './search/search-panel';
 
@@ -48,7 +50,9 @@ export const baseExtensions: Extension[] = [
   markdownHighlight,
   highlightActiveLineExclusive(),
   search({ top: true, createPanel: createVscodeSearchPanel }),
+  markdownExpandCommandHighlight,
   keymap.of([
+    ...markdownExpandCommandKeymap,
     indentWithTab,
     ...markdownBoldKeymap,
     ...markdownTaskKeymap,

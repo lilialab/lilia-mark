@@ -47,6 +47,14 @@
   color: var(--ctp-green);
 }
 
+/* 可 Tab 展开的行内关键字（t:R*C 等）：只留底线，不改字色 */
+.codemirror .cm-md-expand-cmd {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--app-primary);
+  text-underline-offset: 2px;
+}
+
 /* 折叠 gutter：lucide 标记 */
 .codemirror .cm-foldGutter .cm-gutterElement {
   display: flex;

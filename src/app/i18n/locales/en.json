@@ -164,7 +164,7 @@
     },
     "table": {
       "name": "Table",
-      "example": "| Col A | Col B |\n| --- | --- |\n| cell | cell |"
+      "example": "Type t:3*2 then Tab for an empty table\n\n| Col A | Col B |\n| --- | --- |\n| cell | cell |"
     }
   },
   "startup": {
@@ -223,7 +223,7 @@
     "closeWindow": "Close window (confirms if unsaved)",
     "bold": "Bold: wrap/unwrap selection with **; insert **** with caret in the middle if empty",
     "toggleTask": "Toggle task on the current line [ ] ↔ [X]",
-    "tab": "Indent line(s)",
+    "tab": "Indent; if caret follows t:rows*cols (e.g. t:3*2), expand to an empty table",
     "shiftTab": "Outdent line(s)",
     "undo": "Undo",
     "redo": "Redo",
