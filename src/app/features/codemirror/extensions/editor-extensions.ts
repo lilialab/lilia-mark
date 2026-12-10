@@ -9,7 +9,6 @@ import {
   highlightSpecialChars,
   keymap,
   lineNumbers,
-  rectangularSelection,
 } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 
@@ -19,6 +18,7 @@ import { markdownBoldKeymap } from './markdown/markdown-bold';
 import { markdownExpandCommandHighlight } from './markdown/markdown-expand-command-highlight';
 import { markdownExpandCommandKeymap } from './markdown/markdown-expand-commands';
 import { markdownTaskKeymap } from './markdown/markdown-task';
+import { pixelRectangularSelection } from './pixel-rectangular-selection';
 import { createVscodeSearchPanel } from './search/search-panel';
 
 /** Markdown 语义 class；样式见 codemirror.css */
@@ -44,7 +44,7 @@ export const baseExtensions: Extension[] = [
   history(),
   drawSelection(),
   EditorState.allowMultipleSelections.of(true),
-  rectangularSelection(),
+  pixelRectangularSelection(),
   crosshairCursor(),
   catppuccinMacchiato,
   markdownHighlight,
