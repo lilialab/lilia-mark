@@ -1,4 +1,4 @@
-import { openPath, openUrl } from '@tauri-apps/plugin-opener';
+import { openPath, openUrl, revealItemInDir } from '@tauri-apps/plugin-opener';
 
 import { isHttpUrl } from '@/app/utils/external-url';
 
@@ -25,6 +25,19 @@ export async function openExternalUrl(href: string): Promise<boolean> {
 export async function openLocalPath(path: string): Promise<boolean> {
   try {
     await openPath(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 在系统文件管理器中显示本地文件所在目录并选中该文件。
+ * 失败时返回 false。
+ */
+export async function revealInFileManager(path: string): Promise<boolean> {
+  try {
+    await revealItemInDir(path);
     return true;
   } catch {
     return false;

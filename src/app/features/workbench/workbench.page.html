@@ -1,5 +1,5 @@
 <div class="relative flex h-full min-h-0 w-full flex-col">
-  <app-editor-tab-bar (selectTab)="onSelectTab($event)" (closeTab)="onCloseTab($event)">
+  <app-editor-tab-bar (selectTab)="onSelectTab($event)">
     <app-menu
       (settings)="settingsOpen.set(true)"
       (shortcuts)="shortcutsOpen.set(true)"

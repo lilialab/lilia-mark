@@ -35,7 +35,10 @@
     "untitledExtResetCancel": "Cancel",
     "busyOpening": "Opening…",
     "busyFormatting": "Formatting…",
-    "busySaving": "Saving…"
+    "busySaving": "Saving…",
+    "tabMenuAria": "Tab actions",
+    "tabFormat": "Format document",
+    "tabRevealInFolder": "Open containing folder"
   },
   "status": {
     "aria": "Editor status",
@@ -54,6 +57,7 @@
     "cannotOpen": "Cannot open",
     "invalidPath": "Invalid file path",
     "openWithSystemFailed": "The system could not open the file with the default app",
+    "revealInFolderFailed": "Could not open containing folder in file manager",
     "dropFilesOnly": "Please drop files",
     "fontSizeInvalid": "Font size must be an integer between {{min}} and {{max}}",
     "formatFailed": "Could not format",

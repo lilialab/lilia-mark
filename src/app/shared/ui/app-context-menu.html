@@ -1,0 +1,17 @@
+@if (coords(); as pos) {
+  <div
+    #menuEl
+    role="menu"
+    [class]="
+      'fixed z-50 overflow-hidden rounded-md bg-(--ctp-crust) py-1 shadow-[0_8px_24px_color-mix(in_srgb,var(--ctp-crust)_70%,transparent)] ' +
+      panelClass()
+    "
+    [style.left.px]="pos.x"
+    [style.top.px]="pos.y"
+    [attr.aria-label]="ariaLabel()"
+    (mousedown)="$event.preventDefault()"
+    (contextmenu)="$event.preventDefault()"
+  >
+    <ng-content />
+  </div>
+}

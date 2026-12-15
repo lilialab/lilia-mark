@@ -1,10 +1,13 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal, type WritableSignal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 
 import { AppSettingsStore } from '@/app/app-settings.store';
 import { supportsDocumentFormat } from '@/app/features/codemirror/extensions/format-document';
 import { pickSaveTextFile, pickTextFile, writeTextFile } from '@/app/lib/tauri/fs';
+import { revealInFileManager } from '@/app/lib/tauri/opener';
 import { AppToast } from '@/app/shared/ui/app-toast';
+import type { IndentSize } from '@/app/types/app-settings';
+import type { EditorTab } from '@/app/types/editor-tab';
 import { LARGE_DOC_MAX_LENGTH } from '@/app/utils/doc-limits';
 import { errorMessage } from '@/app/utils/error-message';
 import { fileName } from '@/app/utils/path';
@@ -32,7 +35,7 @@ export class WorkbenchIoService {
   private afterFormat: ((tabId: string) => void) | null = null;
 
   /* -------------------------------------------------------------------------- */
-  /* Busy */
+  /* Busy                                                                       */
   /* -------------------------------------------------------------------------- */
 
   /** 注册格式化后回调 */
@@ -57,7 +60,7 @@ export class WorkbenchIoService {
   }
 
   /* -------------------------------------------------------------------------- */
-  /* Open */
+  /* Open                                                                       */
   /* -------------------------------------------------------------------------- */
 
   async openFile(): Promise<void> {
@@ -84,7 +87,9 @@ export class WorkbenchIoService {
     );
   }
 
-  reportOpenFailed(detailKey: 'invalidPath' | 'openWithSystemFailed'): void {
+  reportOpenFailed(
+    detailKey: 'invalidPath' | 'openWithSystemFailed' | 'revealInFolderFailed',
+  ): void {
     const titleKey = detailKey === 'invalidPath' ? 'toast.cannotOpen' : 'toast.openFailed';
     this.appToast.error(
       this.transloco.translate(titleKey),
@@ -92,20 +97,28 @@ export class WorkbenchIoService {
     );
   }
 
+  /** 在系统文件管理器中打开指定标签的所在目录 */
+  async revealTabInFolder(tabId: string): Promise<void> {
+    const tab = this.findTab(tabId);
+    if (!tab || tab.path === null) {
+      return;
+    }
+    const ok = await revealInFileManager(tab.path);
+    if (!ok) {
+      this.reportOpenFailed('revealInFolderFailed');
+    }
+  }
+
   /* -------------------------------------------------------------------------- */
-  /* Save */
+  /* Save                                                                       */
   /* -------------------------------------------------------------------------- */
 
   async save(): Promise<void> {
-    const tab = this.workbenchStore.activeTab();
-    if (!tab) {
+    const id = this.workbenchStore.activeId();
+    if (id === null) {
       return;
     }
-    if (tab.path === null) {
-      await this.saveTabAs(tab.id);
-      return;
-    }
-    await this.saveTab(tab.id, { requireReadyError: true });
+    await this.saveTabOrAs(id);
   }
 
   async saveAs(): Promise<void> {
@@ -118,7 +131,7 @@ export class WorkbenchIoService {
 
   /** 有路径则保存，未命名则另存为 */
   async saveTabOrAs(tabId: string): Promise<boolean> {
-    const tab = this.workbenchStore.tabs().find((item) => item.id === tabId);
+    const tab = this.findTab(tabId);
     if (!tab) {
       return false;
     }
@@ -144,7 +157,7 @@ export class WorkbenchIoService {
     tabId: string,
     options?: { requireReadyError?: boolean },
   ): Promise<boolean> {
-    const tab = this.workbenchStore.tabs().find((item) => item.id === tabId);
+    const tab = this.findTab(tabId);
     if (!tab?.dirty || tab.path === null) {
       return true;
     }
@@ -152,61 +165,36 @@ export class WorkbenchIoService {
       return false;
     }
 
-    await this.formatTabBeforeSave(tabId);
-
-    const content = this.host.getDoc(tabId);
+    const content = await this.prepareSaveContent(tabId, options?.requireReadyError === true);
     if (content === null) {
-      if (options?.requireReadyError) {
-        this.appToast.error(
-          this.transloco.translate('toast.saveFailed'),
-          this.transloco.translate('toast.editorNotReady'),
-        );
-      }
       return false;
     }
 
-    this.addBusy(this.savingIds, tabId);
-    try {
-      await writeTextFile(tab.path, content);
+    const targetPath = tab.path;
+    return await this.writeWithSaveBusy(tabId, async () => {
+      await writeTextFile(targetPath, content);
       this.workbenchStore.markSaved(tabId);
       return true;
-    } catch (error) {
-      this.appToast.error(
-        this.transloco.translate('toast.saveFailed'),
-        errorMessage(error),
-      );
-      return false;
-    } finally {
-      this.removeBusy(this.savingIds, tabId);
-    }
+    });
   }
 
   /** 另存为；取消或失败 false */
   private async saveTabAs(tabId: string): Promise<boolean> {
-    const tab = this.workbenchStore.tabs().find((item) => item.id === tabId);
-    if (!tab) {
-      return false;
-    }
-    if (this.savingIds().has(tabId)) {
+    const tab = this.findTab(tabId);
+    if (!tab || this.savingIds().has(tabId)) {
       return false;
     }
 
-    await this.formatTabBeforeSave(tabId);
-
-    const content = this.host.getDoc(tabId);
+    const content = await this.prepareSaveContent(tabId, true);
     if (content === null) {
-      this.appToast.error(
-        this.transloco.translate('toast.saveFailed'),
-        this.transloco.translate('toast.editorNotReady'),
-      );
       return false;
     }
 
-    this.addBusy(this.savingIds, tabId);
     const defaultName = tab.path === null
       ? `${this.transloco.translate('editor.untitled')}.${tab.untitledExt}`
       : fileName(tab.path);
-    try {
+
+    return await this.writeWithSaveBusy(tabId, async () => {
       const path = await pickSaveTextFile(defaultName);
       if (path === null) {
         return false;
@@ -214,29 +202,63 @@ export class WorkbenchIoService {
       await writeTextFile(path, content);
       this.workbenchStore.promotePath(tabId, path);
       return true;
-    } catch (error) {
+    });
+  }
+
+  /** 保存前格式化并读取正文；未就绪按需报错，返回 null 表示中止 */
+  private async prepareSaveContent(
+    tabId: string,
+    reportNotReady: boolean,
+  ): Promise<string | null> {
+    await this.formatTabBeforeSave(tabId);
+    const content = this.host.getDoc(tabId);
+    if (content !== null) {
+      return content;
+    }
+    if (reportNotReady) {
       this.appToast.error(
         this.transloco.translate('toast.saveFailed'),
-        errorMessage(error),
+        this.transloco.translate('toast.editorNotReady'),
       );
-      return false;
-    } finally {
-      this.removeBusy(this.savingIds, tabId);
     }
+    return null;
+  }
+
+  /** 占住 savingIds 写盘；写盘或选路径异常时统一 toast 并返回 false */
+  private async writeWithSaveBusy(
+    tabId: string,
+    write: () => Promise<boolean>,
+  ): Promise<boolean> {
+    return await this.runWithBusy(this.savingIds, tabId, async () => {
+      try {
+        return await write();
+      } catch (error) {
+        this.appToast.error(
+          this.transloco.translate('toast.saveFailed'),
+          errorMessage(error),
+        );
+        return false;
+      }
+    });
   }
 
   /* -------------------------------------------------------------------------- */
-  /* Format */
+  /* Format                                                                     */
   /* -------------------------------------------------------------------------- */
 
   /** Shift+Alt+F：活跃 tab 整篇格式化 */
   async formatActiveDocument(): Promise<void> {
-    const tab = this.workbenchStore.activeTab();
-    if (!tab) {
+    const id = this.workbenchStore.activeId();
+    if (id === null) {
       return;
     }
-    const tabId = tab.id;
-    if (this.formattingIds().has(tabId)) {
+    await this.formatTab(id);
+  }
+
+  /** 对指定 tab 执行整篇格式化（标签右键 / 快捷键共用） */
+  async formatTab(tabId: string): Promise<void> {
+    const tab = this.findTab(tabId);
+    if (!tab || this.formattingIds().has(tab.id)) {
       return;
     }
     const languagePath = tabLanguagePath(tab);
@@ -244,26 +266,7 @@ export class WorkbenchIoService {
       this.appToast.error(this.transloco.translate('toast.formatUnsupported'));
       return;
     }
-    const indentSize = this.settingsStore.indentSize();
-    this.addBusy(this.formattingIds, tabId);
-    try {
-      const result = await this.host.formatDocument(tabId, languagePath, indentSize);
-      if (result === null) {
-        this.appToast.error(
-          this.transloco.translate('toast.formatFailed'),
-          this.transloco.translate('toast.editorNotReady'),
-        );
-        return;
-      }
-      this.afterFormat?.(tabId);
-    } catch (error) {
-      this.appToast.error(
-        this.transloco.translate('toast.formatFailed'),
-        errorMessage(error),
-      );
-    } finally {
-      this.removeBusy(this.formattingIds, tabId);
-    }
+    await this.runFormat(tab.id, languagePath, this.settingsStore.indentSize(), true);
   }
 
   /** 设置开启且体积未超限时，保存前格式化；失败只报错，仍继续存 */
@@ -271,12 +274,9 @@ export class WorkbenchIoService {
     if (this.formattingIds().has(tabId)) {
       return;
     }
-    const tab = this.workbenchStore.tabs().find((item) => item.id === tabId);
-    if (!tab) {
-      return;
-    }
+    const tab = this.findTab(tabId);
     const settings = this.settingsStore.settings();
-    if (!settings?.formatOnSave) {
+    if (!tab || !settings?.formatOnSave) {
       return;
     }
     const languagePath = tabLanguagePath(tab);
@@ -287,30 +287,69 @@ export class WorkbenchIoService {
     if (doc === null || doc.length > LARGE_DOC_MAX_LENGTH) {
       return;
     }
+    await this.runFormat(tabId, languagePath, settings.indentSize, false);
+  }
 
-    this.addBusy(this.formattingIds, tabId);
+  private async runFormat(
+    tabId: string,
+    languagePath: string,
+    indentSize: IndentSize,
+    reportNotReady: boolean,
+  ): Promise<void> {
+    await this.runWithBusy(this.formattingIds, tabId, async () => {
+      try {
+        const result = await this.host.formatDocument(tabId, languagePath, indentSize);
+        if (result === null) {
+          if (reportNotReady) {
+            this.appToast.error(
+              this.transloco.translate('toast.formatFailed'),
+              this.transloco.translate('toast.editorNotReady'),
+            );
+          }
+          return;
+        }
+        this.afterFormat?.(tabId);
+      } catch (error) {
+        this.appToast.error(
+          this.transloco.translate('toast.formatFailed'),
+          errorMessage(error),
+        );
+      }
+    });
+  }
+
+  /* -------------------------------------------------------------------------- */
+  /* Helpers                                                                    */
+  /* -------------------------------------------------------------------------- */
+
+  private findTab(tabId: string): EditorTab | undefined {
+    return this.workbenchStore.tabs().find((item) => item.id === tabId);
+  }
+
+  private async runWithBusy<T>(
+    target: WritableSignal<Set<string>>,
+    tabId: string,
+    task: () => Promise<T>,
+  ): Promise<T> {
+    this.setBusy(target, tabId, true);
     try {
-      await this.host.formatDocument(tabId, languagePath, settings.indentSize);
-      this.afterFormat?.(tabId);
-    } catch (error) {
-      this.appToast.error(
-        this.transloco.translate('toast.formatFailed'),
-        errorMessage(error),
-      );
+      return await task();
     } finally {
-      this.removeBusy(this.formattingIds, tabId);
+      this.setBusy(target, tabId, false);
     }
   }
 
-  private addBusy(target: typeof this.savingIds, tabId: string): void {
+  private setBusy(
+    target: WritableSignal<Set<string>>,
+    tabId: string,
+    busy: boolean,
+  ): void {
     const next = new Set(target());
-    next.add(tabId);
-    target.set(next);
-  }
-
-  private removeBusy(target: typeof this.savingIds, tabId: string): void {
-    const next = new Set(target());
-    next.delete(tabId);
+    if (busy) {
+      next.add(tabId);
+    } else {
+      next.delete(tabId);
+    }
     target.set(next);
   }
 }

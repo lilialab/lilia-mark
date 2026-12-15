@@ -16,7 +16,6 @@ import { openLocalPath } from '@/app/lib/tauri/opener';
 import { ConfirmDialog } from '@/app/shared/ui/confirm-dialog';
 import type { EditorTab } from '@/app/types/editor-tab';
 import type { EditorCaretStatus } from '@/app/utils/editor-status';
-import { fileName } from '@/app/utils/path';
 import { sniffUntitledExt } from '@/app/utils/sniff-untitled-ext';
 import { markStartupUiReady } from '@/app/utils/startup-timing';
 import { tabLanguagePath } from '@/app/utils/untitled';
@@ -34,6 +33,7 @@ import { AppUpdateCheckService } from './services/app-update-check.service';
 import { CodemirrorHostService } from './services/codemirror-host.service';
 import { ConfirmDialogService } from './services/confirm-dialog.service';
 import { WorkbenchBlockBrowserShortcutsService } from './services/workbench-block-browser-shortcuts.service';
+import { WorkbenchCloseService } from './services/workbench-close.service';
 import { WorkbenchDiskWatchService } from './services/workbench-disk-watch.service';
 import { WorkbenchExternalOpenService } from './services/workbench-external-open.service';
 import { WorkbenchFileDragService } from './services/workbench-file-drag.service';
@@ -41,7 +41,6 @@ import { WorkbenchHotkeysService } from './services/workbench-hotkeys.service';
 import { WorkbenchIoService } from './services/workbench-io.service';
 import { WorkbenchSaveOnBlurService } from './services/workbench-save-on-blur.service';
 import { WorkbenchSessionService } from './services/workbench-session.service';
-import { WorkbenchUnsavedCloseService } from './services/workbench-unsaved-close.service';
 import { WorkbenchStore } from './workbench.store';
 
 /** 编辑页壳：接线 Store / 会话与 IO 服务 / 预览；会话状态在 WorkbenchStore。 */
@@ -52,11 +51,11 @@ import { WorkbenchStore } from './workbench.store';
     CodemirrorHostService,
     WorkbenchSessionService,
     WorkbenchIoService,
+    WorkbenchCloseService,
     WorkbenchDiskWatchService,
     WorkbenchFileDragService,
     WorkbenchExternalOpenService,
     WorkbenchSaveOnBlurService,
-    WorkbenchUnsavedCloseService,
     WorkbenchHotkeysService,
     WorkbenchBlockBrowserShortcutsService,
     ConfirmDialogService,
@@ -109,7 +108,7 @@ export class WorkbenchPage {
     inject(WorkbenchDiskWatchService);
     inject(WorkbenchExternalOpenService);
     inject(WorkbenchSaveOnBlurService);
-    inject(WorkbenchUnsavedCloseService);
+    inject(WorkbenchCloseService);
     inject(WorkbenchBlockBrowserShortcutsService);
 
     effect(() => {
@@ -122,13 +121,6 @@ export class WorkbenchPage {
       isPreviewOpen: () => this.previewOpen(),
       closePreview: () => this.previewOpen.set(false),
       togglePreview: () => this.togglePreview(),
-      closeActiveTab: () => {
-        const id = this.workbenchStore.activeId();
-        if (id === null) {
-          return;
-        }
-        void this.onCloseTab(id);
-      },
       selectAllInEditor: () => this.selectAllInActiveEditor(),
     });
 
@@ -175,30 +167,6 @@ export class WorkbenchPage {
     if (!ok) {
       this.workbenchIo.reportOpenFailed('openWithSystemFailed');
     }
-  }
-
-  async onCloseTab(id: string): Promise<void> {
-    const tab = this.workbenchStore.tabs().find((item) => item.id === id);
-    if (!tab) {
-      return;
-    }
-    if (tab.dirty) {
-      const title = tab.path === null
-        ? `${this.transloco.translate('editor.untitled')}.${tab.untitledExt}`
-        : fileName(tab.path);
-      const result = await this.confirmDialog.confirm({
-        message: this.transloco.translate('dialog.discardChanges', { title }),
-        primaryLabel: this.transloco.translate('dialog.save'),
-        secondaryLabel: this.transloco.translate('dialog.discard'),
-      });
-      if (result === 'cancel') {
-        return;
-      }
-      if (result === 'primary' && !(await this.workbenchIo.saveTabOrAs(id))) {
-        return;
-      }
-    }
-    this.workbenchStore.closeTab(id);
   }
 
   onReady(tabId: string): void {

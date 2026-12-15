@@ -35,7 +35,10 @@
     "untitledExtResetCancel": "取消",
     "busyOpening": "正在打开…",
     "busyFormatting": "正在格式化…",
-    "busySaving": "正在保存…"
+    "busySaving": "正在保存…",
+    "tabMenuAria": "标签操作",
+    "tabFormat": "格式化文档",
+    "tabRevealInFolder": "打开所在目录"
   },
   "status": {
     "aria": "编辑器状态",
@@ -54,6 +57,7 @@
     "cannotOpen": "无法打开",
     "invalidPath": "文件路径无效",
     "openWithSystemFailed": "系统未能用默认应用打开该文件",
+    "revealInFolderFailed": "无法在文件管理器中打开该目录",
     "dropFilesOnly": "请拖入文件",
     "fontSizeInvalid": "字号须为 {{min}}–{{max}} 的整数",
     "formatFailed": "格式化失败",

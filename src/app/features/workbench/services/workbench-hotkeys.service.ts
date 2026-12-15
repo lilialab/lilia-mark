@@ -4,6 +4,7 @@ import { closeCurrentWindow } from '@/app/lib/tauri/fs';
 
 import { WorkbenchStore } from '../workbench.store';
 import { ConfirmDialogService } from './confirm-dialog.service';
+import { WorkbenchCloseService } from './workbench-close.service';
 import { WorkbenchIoService } from './workbench-io.service';
 
 /** 依赖页面状态 / viewChildren 的快捷键动作 */
@@ -12,8 +13,6 @@ export interface EditorHotkeyHandlers {
   isPreviewOpen: () => boolean;
   closePreview: () => void;
   togglePreview: () => void;
-  /** Mod+W：关活跃 tab（含脏确认） */
-  closeActiveTab: () => void | Promise<void>;
   /** Mod+A：编辑区外时聚焦并全选 */
   selectAllInEditor: () => void;
 }
@@ -66,13 +65,14 @@ function matchesBinding(event: KeyboardEvent, binding: HotkeyBinding): boolean {
 @Injectable()
 export class WorkbenchHotkeysService {
   private readonly workbenchStore = inject(WorkbenchStore);
+  private readonly workbenchClose = inject(WorkbenchCloseService);
   private readonly workbenchIo = inject(WorkbenchIoService);
   private readonly confirmDialog = inject(ConfirmDialogService);
   private readonly destroyRef = inject(DestroyRef);
 
   private handlers: EditorHotkeyHandlers | null = null;
 
-  /** 由 WorkbenchPage 绑定预览 / 关 tab / 全选 */
+  /** 由 WorkbenchPage 绑定预览 / 全选等仍依赖页面状态的动作 */
   bindHandlers(handlers: EditorHotkeyHandlers): void {
     this.handlers = handlers;
   }
@@ -140,7 +140,7 @@ export class WorkbenchHotkeysService {
           mod: true,
           code: 'KeyW',
           run: () => {
-            void handlers.closeActiveTab();
+            void this.workbenchClose.closeActiveTab();
           },
         },
         {

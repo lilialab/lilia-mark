@@ -6,6 +6,7 @@
   cdkDropList
   cdkDropListOrientation="horizontal"
   (cdkDropListDropped)="drop($event)"
+  (scroll)="closeContextMenu()"
 >
   @for (tab of items(); track tab.id) {
     <app-editor-tab-item
@@ -13,8 +14,36 @@
       cdkDragLockAxis="x"
       [tab]="tab"
       (selectRequest)="selectTab.emit($event)"
-      (closeRequest)="closeTab.emit($event)"
+      (closeRequest)="onCloseTab($event)"
+      (contextMenuRequest)="openContextMenu($event)"
     />
   }
 </div>
 <ng-content />
+
+<app-context-menu
+  [position]="contextMenu()"
+  [ariaLabel]="'editor.tabMenuAria' | transloco"
+  (closed)="closeContextMenu()"
+>
+  @if (contextMenuTab(); as menuTab) {
+    <button
+      appButton
+      variant="menu"
+      role="menuitem"
+      [disabled]="!menuTab.canFormat"
+      (click)="formatContextTab(menuTab.id)"
+    >
+      {{ 'editor.tabFormat' | transloco }}
+    </button>
+    <button
+      appButton
+      variant="menu"
+      role="menuitem"
+      [disabled]="!menuTab.canRevealInFolder"
+      (click)="revealContextTabInFolder(menuTab.id)"
+    >
+      {{ 'editor.tabRevealInFolder' | transloco }}
+    </button>
+  }
+</app-context-menu>

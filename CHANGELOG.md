@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- 标签右键菜单：格式化文档、在文件管理器中打开所在目录
+- 共用右键菜单壳 `AppContextMenu`（视口防溢出、外点 / Esc 关闭）
+
+### Changed
+
+- 关标签未保存确认收进 `WorkbenchCloseService`（原 `WorkbenchUnsavedCloseService`），与关窗口同编排；标签条与 Ctrl+W 直接调用
+
 ## [0.3.1] — 2026-12-10
 
 ### Added
