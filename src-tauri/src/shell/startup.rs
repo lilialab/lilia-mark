@@ -8,10 +8,13 @@ use super::startup_timing::mark_window_visible;
 pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(any(windows, target_os = "linux"))]
     {
-        use super::open_file::{paths_from_args, remember_open_path};
+        use tauri::Manager;
+
+        use super::open_file::{paths_from_args, PendingOpenPath};
 
         if let Some(path) = paths_from_args(std::env::args()).into_iter().next() {
-            remember_open_path(app.handle(), path);
+            app.state::<PendingOpenPath>()
+                .set(path.to_string_lossy().into_owned());
         }
     }
     #[cfg(not(any(windows, target_os = "linux")))]

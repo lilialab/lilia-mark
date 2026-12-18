@@ -47,12 +47,6 @@ pub(crate) fn paths_from_args(args: impl IntoIterator<Item = String>) -> Vec<Pat
         .collect()
 }
 
-/// 记下待打开路径，供前端启动后一次性取出。
-pub(crate) fn remember_open_path(app: &AppHandle, path: PathBuf) {
-    let path = path.to_string_lossy().into_owned();
-    app.state::<PendingOpenPath>().set(path);
-}
-
 /// 应用已在运行时打开文件：写入待取路径、通知前端并聚焦主窗口。
 pub(crate) fn open_path_in_running_app(app: &AppHandle, path: PathBuf) {
     let path_string = path.to_string_lossy().into_owned();

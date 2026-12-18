@@ -2,14 +2,26 @@
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-12-18
+
 ### Added
 
 - 标签右键菜单：格式化文档、在文件管理器中打开所在目录
 - 共用右键菜单壳 `AppContextMenu`（视口防溢出、外点 / Esc 关闭）
+- 自绘 overlay 滚动条：编辑器 / 预览 / 弹窗 / 标签条 / 速查代码块统一接入，支持悬停展开、拖拽主题色与滑道渐显
 
 ### Changed
 
 - 关标签未保存确认收进 `WorkbenchCloseService`（原 `WorkbenchUnsavedCloseService`），与关窗口同编排；标签条与 Ctrl+W 直接调用
+- 滚动条样式从 `styles.css` 拆到 `overlay-scrollbar.css`；未接入控制器的容器沿用同一套原生兜底样式（无悬停展开动画）
+
+### Fixed
+
+- 缩窗时自绘滚动条滞后一帧撑出宿主，导致闪烁及外层原生双滚动条出现
+
+### Notes
+
+- 版本号同步为 `0.3.2`（`package.json` / Tauri / Cargo）
 
 ## [0.3.1] — 2026-12-10
 
