@@ -18,6 +18,7 @@ import { markdownBoldKeymap } from './markdown/markdown-bold';
 import { markdownExpandCommandHighlight } from './markdown/markdown-expand-command-highlight';
 import { markdownExpandCommandKeymap } from './markdown/markdown-expand-commands';
 import { markdownTaskKeymap } from './markdown/markdown-task';
+import { overlayScrollbar } from './overlay-scrollbar';
 import { pixelRectangularSelection } from './pixel-rectangular-selection';
 import { createVscodeSearchPanel } from './search/search-panel';
 
@@ -46,6 +47,7 @@ export const baseExtensions: Extension[] = [
   EditorState.allowMultipleSelections.of(true),
   pixelRectangularSelection(),
   crosshairCursor(),
+  overlayScrollbar,
   catppuccinMacchiato,
   markdownHighlight,
   highlightActiveLineExclusive(),

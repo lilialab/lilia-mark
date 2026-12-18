@@ -3,6 +3,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideX } from '@lucide/angular';
 
 import { AppButton } from '@/app/shared/directives/app-button';
+import { OverlayScrollbarDirective } from '@/app/shared/directives/overlay-scrollbar';
 
 /**
  * 通用模态框：固定遮罩；Esc / 右上角 × 关闭；顶栏标题；中间可滚动；可选底栏投影。
@@ -10,7 +11,7 @@ import { AppButton } from '@/app/shared/directives/app-button';
  */
 @Component({
   selector: 'app-modal',
-  imports: [AppButton, LucideX, TranslocoPipe],
+  imports: [AppButton, LucideX, OverlayScrollbarDirective, TranslocoPipe],
   templateUrl: './app-modal.html',
 })
 export class AppModal {

@@ -1,0 +1,160 @@
+/*
+ * 原生滚动条兜底：未接入控制器的滚动容器沿用同一套视觉（4px 圆角条 + 同色阶），
+ * 只是没有悬停展开与过渡动画。只用 ::-webkit-scrollbar*；不设 scrollbar-width: thin，
+ * Mac 上会逼成系统 overlay，悬停变白条且不吃主题色。
+ */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--ctp-overlay0) 70%, transparent);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ctp-overlay1);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--ctp-subtext0);
+}
+
+/*
+ * 自绘 overlay 滚动条：控制器只对纳入管理的容器隐藏原生滚动条。
+ */
+.lm-overlay-scrollbar-managed {
+  scrollbar-width: none;
+}
+
+.lm-overlay-scrollbar-managed::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.lm-scrollbar {
+  --lm-scrollbar-size: 4px;
+  --lm-scrollbar-size-hover: 16px;
+  --lm-scrollbar-size-expanded: 12px;
+  --lm-scrollbar-radius: 4px;
+  --lm-scrollbar-duration: 160ms;
+  --lm-scrollbar-ease: cubic-bezier(0.2, 0, 0, 1);
+  --lm-scrollbar-thumb: color-mix(in srgb, var(--ctp-overlay0) 70%, transparent);
+  --lm-scrollbar-thumb-hover: var(--ctp-overlay1);
+  --lm-scrollbar-thumb-dragging: var(--ctp-subtext0);
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lm-scrollbar-track {
+  position: absolute;
+  display: none;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.lm-scrollbar-track.is-visible {
+  display: block;
+}
+
+.lm-scrollbar-track.is-vertical {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--lm-scrollbar-size-hover);
+}
+
+.lm-scrollbar-track.is-horizontal {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--lm-scrollbar-size-hover);
+}
+
+/* 滑道只在交互时出现，向内渐变收边，避免硬边把文字割开 */
+.lm-scrollbar-track.is-vertical.is-hot,
+.lm-scrollbar-track.is-vertical.is-dragging {
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--lm-scrollbar-thumb) 18%, transparent),
+    transparent
+  );
+}
+
+.lm-scrollbar-track.is-horizontal.is-hot,
+.lm-scrollbar-track.is-horizontal.is-dragging {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--lm-scrollbar-thumb) 18%, transparent),
+    transparent
+  );
+}
+
+.lm-scrollbar-thumb {
+  position: absolute;
+  border-radius: var(--lm-scrollbar-radius);
+  background-color: var(--lm-scrollbar-thumb);
+  pointer-events: auto;
+  cursor: default;
+  transition:
+    width var(--lm-scrollbar-duration) var(--lm-scrollbar-ease),
+    height var(--lm-scrollbar-duration) var(--lm-scrollbar-ease),
+    right var(--lm-scrollbar-duration) var(--lm-scrollbar-ease),
+    bottom var(--lm-scrollbar-duration) var(--lm-scrollbar-ease),
+    background-color var(--lm-scrollbar-duration) var(--lm-scrollbar-ease);
+}
+
+/* 静置贴边，展开后居中于命中带，两侧各留 2px 空隙 */
+.lm-scrollbar-track.is-vertical .lm-scrollbar-thumb {
+  top: 0;
+  right: 0;
+  width: var(--lm-scrollbar-size);
+}
+
+.lm-scrollbar-track.is-horizontal .lm-scrollbar-thumb {
+  bottom: 0;
+  left: 0;
+  height: var(--lm-scrollbar-size);
+}
+
+.lm-scrollbar-track.is-vertical.is-hot .lm-scrollbar-thumb,
+.lm-scrollbar-track.is-vertical.is-dragging .lm-scrollbar-thumb {
+  right: calc((var(--lm-scrollbar-size-hover) - var(--lm-scrollbar-size-expanded)) / 2);
+  width: var(--lm-scrollbar-size-expanded);
+}
+
+.lm-scrollbar-track.is-horizontal.is-hot .lm-scrollbar-thumb,
+.lm-scrollbar-track.is-horizontal.is-dragging .lm-scrollbar-thumb {
+  bottom: calc((var(--lm-scrollbar-size-hover) - var(--lm-scrollbar-size-expanded)) / 2);
+  height: var(--lm-scrollbar-size-expanded);
+}
+
+.lm-scrollbar-track.is-hot .lm-scrollbar-thumb {
+  background-color: var(--lm-scrollbar-thumb-hover);
+}
+
+.lm-scrollbar-track.is-dragging .lm-scrollbar-thumb {
+  background-color: var(--lm-scrollbar-thumb-dragging);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lm-scrollbar-thumb {
+    transition: none;
+  }
+}

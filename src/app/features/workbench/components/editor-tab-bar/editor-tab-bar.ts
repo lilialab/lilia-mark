@@ -7,6 +7,7 @@ import { WorkbenchCloseService } from '@/app/features/workbench/services/workben
 import { WorkbenchIoService } from '@/app/features/workbench/services/workbench-io.service';
 import { WorkbenchStore } from '@/app/features/workbench/workbench.store';
 import { AppButton } from '@/app/shared/directives/app-button';
+import { OverlayScrollbarDirective } from '@/app/shared/directives/overlay-scrollbar';
 import { AppContextMenu } from '@/app/shared/ui/app-context-menu';
 import { fileName } from '@/app/utils/path';
 import { tabLanguagePath } from '@/app/utils/untitled';
@@ -22,12 +23,13 @@ import { EditorTabItem, type TabContextMenuRequest } from './editor-tab-item';
     CdkDrag,
     CdkDropList,
     EditorTabItem,
+    OverlayScrollbarDirective,
     TranslocoPipe,
   ],
   templateUrl: './editor-tab-bar.html',
   styleUrl: './editor-tab-bar.css',
   host: {
-    class: 'flex min-h-9 min-w-0 shrink-0 items-stretch bg-(--app-bg-raised) pr-1',
+    class: 'relative flex min-h-9 min-w-0 shrink-0 items-stretch bg-(--app-bg-raised) pr-1',
   },
 })
 export class EditorTabBar {

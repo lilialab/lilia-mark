@@ -1,5 +1,6 @@
 /* CodeMirror 铺满；字体来自 --app-font* */
 .codemirror .cm-editor {
+  position: relative;
   height: 100%;
 }
 
@@ -7,6 +8,11 @@
   font-family: var(--app-font);
   font-size: var(--app-font-size);
   line-height: 1.5;
+}
+
+/* 悬停/拖拽滚动条时内容区显示默认箭头，而非文本 I 形光标 */
+.codemirror .lm-overlay-scrollbar-managed.lm-scrollbar-hot .cm-content {
+  cursor: default;
 }
 
 /* 与预览 --md-* 对齐 */

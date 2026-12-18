@@ -6,6 +6,7 @@ import {
   supportsMarkdownPreview,
 } from '@/app/features/codemirror/extensions/language-registry';
 import { AppButton } from '@/app/shared/directives/app-button';
+import { OverlayScrollbarDirective } from '@/app/shared/directives/overlay-scrollbar';
 
 import { MarkdownPreview } from './markdown-preview';
 
@@ -15,7 +16,7 @@ const PREVIEW_MOTION_MS = 200;
 @Component({
   selector: 'app-preview-overlay',
   // MarkdownPreview 须在 imports；模板 @defer 仍会拆到懒 chunk
-  imports: [AppButton, MarkdownPreview, TranslocoPipe],
+  imports: [AppButton, MarkdownPreview, OverlayScrollbarDirective, TranslocoPipe],
   templateUrl: './preview-overlay.html',
   styleUrl: './preview-overlay.css',
 })

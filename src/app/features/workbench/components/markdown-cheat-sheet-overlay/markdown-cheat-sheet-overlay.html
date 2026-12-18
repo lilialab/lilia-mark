@@ -12,9 +12,10 @@
         <dt class="mb-1 text-sm text-(--app-fg)">
           {{ 'cheatSheet.' + id + '.name' | transloco }}
         </dt>
-        <dd>
+        <dd class="relative">
           <pre
             class="overflow-x-auto whitespace-pre-wrap rounded border border-(--app-border) bg-(--app-bg) px-3 py-2 font-mono text-xs leading-relaxed text-(--app-fg)"
+            appOverlayScrollbar
           >{{ 'cheatSheet.' + id + '.example' | transloco }}</pre>
         </dd>
       </div>

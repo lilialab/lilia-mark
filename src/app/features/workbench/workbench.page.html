@@ -34,7 +34,7 @@
 
     @for (tab of workbenchStore.tabs(); track tab.id + ':' + tab.docEpoch) {
       <div
-        class="absolute inset-0 min-h-0 overflow-auto"
+        class="absolute inset-0 min-h-0 overflow-hidden"
         [class.z-10]="tab.id === workbenchStore.activeId()"
         [class.invisible]="tab.id !== workbenchStore.activeId()"
         [class.pointer-events-none]="tab.id !== workbenchStore.activeId()"
