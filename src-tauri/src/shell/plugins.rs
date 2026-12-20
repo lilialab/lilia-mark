@@ -25,7 +25,14 @@ pub fn prevent_default() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 
 /// 桌面：单实例（含二次启动打开文件）与窗位记忆。
 #[cfg(desktop)]
-pub fn register_desktop(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+pub fn register_desktop(mut builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder
+            .menu(super::menu::build)
+            .on_menu_event(super::menu::handle_event);
+    }
+
     builder
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if let Some(path) = paths_from_args(args).into_iter().next() {

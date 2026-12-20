@@ -1,3 +1,5 @@
+import { AppPlatform } from '@/app/types/app-env';
+
 /**
  * 快捷键说明结构（只读）。
  * 文案键在 i18n `hotkeys.*`。
@@ -15,24 +17,18 @@ export interface EditorHotkeyHintSection {
 
 type TranslateFn = (key: string, params?: Record<string, unknown>) => string;
 
-function isApplePlatform(): boolean {
-  if (typeof navigator === 'undefined') {
-    return false;
-  }
-  return /Mac|iPhone|iPod|iPad/i.test(navigator.platform ?? '');
-}
-
-/** 当前环境用于展示的修饰键标签（macOS / iOS 为 ⌘，其余为 Ctrl）。 */
-export function modifierKeyLabel(): string {
-  return isApplePlatform() ? '⌘' : 'Ctrl';
+/** 当前平台用于展示的修饰键标签（macOS 为 ⌘，其余为 Ctrl）。 */
+export function modifierKeyLabel(platform: AppPlatform): string {
+  return platform === AppPlatform.Mac ? '⌘' : 'Ctrl';
 }
 
 /** 按平台分组的快捷键说明。 */
 export function editorHotkeyHintSections(
   t: TranslateFn,
-  mod: string = modifierKeyLabel(),
+  platform: AppPlatform,
 ): EditorHotkeyHintSection[] {
-  const apple = isApplePlatform();
+  const apple = platform === AppPlatform.Mac;
+  const mod = modifierKeyLabel(platform);
   const wordMod = apple ? '⌥' : mod;
   const redoKeys = apple ? `${mod}+Shift+Z` : `${mod}+Y`;
 

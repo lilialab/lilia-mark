@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [0.3.3] — 2026-12-20
+
+### Added
+
+- macOS 原生菜单栏 `File` 菜单：New / Open / Save / Save As（`Cmd+N` / `Cmd+O` / `Cmd+S` / `Cmd+Shift+S`），动作经 `native-menu` 事件交给工作台编排
+- 壳层平台识别收进 `AppEnvStore`（macOS / Windows / Linux），快捷键文案与原生菜单接线共用
+
+### Fixed
+
+- macOS 原生打开 / 保存对话框跟随系统语言（`Info.plist` 声明中 / 英本地化）
+
+### Notes
+
+- 版本号同步为 `0.3.3`（`package.json` / Tauri / Cargo）
+
 ## [0.3.2] — 2026-12-18
 
 ### Added

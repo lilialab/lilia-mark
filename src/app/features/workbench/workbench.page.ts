@@ -39,6 +39,7 @@ import { WorkbenchExternalOpenService } from './services/workbench-external-open
 import { WorkbenchFileDragService } from './services/workbench-file-drag.service';
 import { WorkbenchHotkeysService } from './services/workbench-hotkeys.service';
 import { WorkbenchIoService } from './services/workbench-io.service';
+import { WorkbenchNativeMenuService } from './services/workbench-native-menu.service';
 import { WorkbenchSaveOnBlurService } from './services/workbench-save-on-blur.service';
 import { WorkbenchSessionService } from './services/workbench-session.service';
 import { WorkbenchStore } from './workbench.store';
@@ -56,6 +57,7 @@ import { WorkbenchStore } from './workbench.store';
     WorkbenchFileDragService,
     WorkbenchExternalOpenService,
     WorkbenchSaveOnBlurService,
+    WorkbenchNativeMenuService,
     WorkbenchHotkeysService,
     WorkbenchBlockBrowserShortcutsService,
     ConfirmDialogService,
@@ -108,6 +110,7 @@ export class WorkbenchPage {
     inject(WorkbenchDiskWatchService);
     inject(WorkbenchExternalOpenService);
     inject(WorkbenchSaveOnBlurService);
+    inject(WorkbenchNativeMenuService);
     inject(WorkbenchCloseService);
     inject(WorkbenchBlockBrowserShortcutsService);
 
