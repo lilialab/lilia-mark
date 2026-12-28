@@ -1,25 +1,33 @@
-<div
-  class="editor-tab-list flex min-w-0 flex-1 items-stretch overflow-x-auto"
-  role="tablist"
-  appOverlayScrollbar
-  [class.is-settling]="settling()"
-  [attr.aria-label]="'editor.ariaTabList' | transloco"
-  cdkDropList
-  cdkDropListOrientation="horizontal"
-  (cdkDropListDropped)="drop($event)"
-  (scroll)="closeContextMenu()"
->
-  @for (tab of items(); track tab.id) {
-    <app-editor-tab-item
-      cdkDrag
-      cdkDragLockAxis="x"
-      [tab]="tab"
-      (selectRequest)="selectTab.emit($event)"
-      (closeRequest)="onCloseTab($event)"
-      (contextMenuRequest)="openContextMenu($event)"
-    />
-  }
-</div>
+@defer (when items().length > 0; prefetch on idle) {
+  <div
+    class="editor-tab-list flex min-w-0 flex-1 items-stretch overflow-x-auto"
+    role="tablist"
+    appOverlayScrollbar
+    [class.is-settling]="settling()"
+    [attr.aria-label]="'editor.ariaTabList' | transloco"
+    cdkDropList
+    cdkDropListOrientation="horizontal"
+    (cdkDropListDropped)="drop($event)"
+    (scroll)="closeContextMenu()"
+  >
+    @for (tab of items(); track tab.id) {
+      <app-editor-tab-item
+        cdkDrag
+        cdkDragLockAxis="x"
+        [tab]="tab"
+        (selectRequest)="selectTab.emit($event)"
+        (closeRequest)="onCloseTab($event)"
+        (contextMenuRequest)="openContextMenu($event)"
+      />
+    }
+  </div>
+} @placeholder {
+  <div
+    class="editor-tab-list min-w-0 flex-1 overflow-x-auto"
+    role="tablist"
+    [attr.aria-label]="'editor.ariaTabList' | transloco"
+  ></div>
+}
 <ng-content />
 
 <app-context-menu

@@ -22,22 +22,45 @@ fn build_boot_script(app: &AppHandle) -> String {
     }
 }
 
-/// setup：预注入首屏数据并建窗；Win/Linux 冷启动参数写入待打开路径。
-pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+fn create_main_window(app: &App) -> tauri::Result<()> {
     if app.get_webview_window("main").is_none()
         && let Some(window_config) = app.config().app.windows.first()
     {
         let boot_script = build_boot_script(app.handle());
-        let mut builder = WebviewWindowBuilder::from_config(app.handle(), window_config)?;
+        let mut builder = WebviewWindowBuilder::from_config(app, window_config)?;
         if !boot_script.is_empty() {
             builder = builder.initialization_script(&boot_script);
         }
         builder.build()?;
     }
 
+    Ok(())
+}
+
+/// 插件已注册。让 WebKit 加载主页面与菜单构建、AppKit 完成启动重叠。
+#[cfg(target_os = "macos")]
+pub(crate) fn prepare_macos(app: &App) -> tauri::Result<()> {
+    create_main_window(app)?;
+    app.set_menu(super::menu::build(app.handle())?)?;
+    Ok(())
+}
+
+pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+    #[cfg(not(target_os = "macos"))]
+    create_main_window(app)?;
+
+    #[cfg(target_os = "macos")]
+    if let Some(window) = app.get_webview_window("main")
+        && let Err(error) = super::macos_window::restore(&window)
+    {
+        eprintln!("Failed to restore window state: {error}");
+        window.show()?;
+        window.set_focus()?;
+    }
+
     #[cfg(any(windows, target_os = "linux"))]
     {
-        use super::open_file::{paths_from_args, PendingOpenPath};
+        use super::open_file::{PendingOpenPath, paths_from_args};
 
         if let Some(path) = paths_from_args(std::env::args()).into_iter().next() {
             app.state::<PendingOpenPath>()

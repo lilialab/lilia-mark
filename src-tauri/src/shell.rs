@@ -2,6 +2,8 @@
 
 mod commands;
 #[cfg(target_os = "macos")]
+mod macos_window;
+#[cfg(target_os = "macos")]
 mod menu;
 pub(crate) mod navigation_guard;
 mod open_file;

@@ -29,9 +29,15 @@ pub fn register_desktop(mut builder: tauri::Builder<tauri::Wry>) -> tauri::Build
     #[cfg(target_os = "macos")]
     {
         builder = builder
-            .menu(super::menu::build)
+            .enable_macos_default_menu(false)
             .on_menu_event(super::menu::handle_event);
     }
+
+    let state =
+        tauri_plugin_window_state::Builder::default().with_state_flags(window_state_flags());
+    // macOS 在事件循环开始前创建 WebView，但仍等 AppKit 就绪再恢复位置并显示。
+    #[cfg(target_os = "macos")]
+    let state = state.skip_initial_state("main");
 
     builder
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
@@ -44,14 +50,11 @@ pub fn register_desktop(mut builder: tauri::Builder<tauri::Wry>) -> tauri::Build
                 let _ = window.set_focus();
             }
         }))
-        .plugin(
-            tauri_plugin_window_state::Builder::default()
-                .with_state_flags(
-                    tauri_plugin_window_state::StateFlags::SIZE
-                        | tauri_plugin_window_state::StateFlags::POSITION
-                        | tauri_plugin_window_state::StateFlags::MAXIMIZED
-                        | tauri_plugin_window_state::StateFlags::VISIBLE,
-                )
-                .build(),
-        )
+        .plugin(state.build())
+}
+
+#[cfg(desktop)]
+pub(super) fn window_state_flags() -> tauri_plugin_window_state::StateFlags {
+    use tauri_plugin_window_state::StateFlags;
+    StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED | StateFlags::VISIBLE
 }

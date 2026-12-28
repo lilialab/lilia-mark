@@ -1,4 +1,3 @@
-import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { computed } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 
@@ -17,6 +16,7 @@ import {
   withSaved,
 } from '@/app/utils/editor-tab';
 import { sameFilePath } from '@/app/utils/path';
+import { reordered } from '@/app/utils/reorder';
 import { DEFAULT_UNTITLED_EXT, isDefaultUntitled, isUntitled } from '@/app/utils/untitled';
 
 interface WorkbenchStoreState {
@@ -195,9 +195,7 @@ export const WorkbenchStore = signalStore(
       if (fromIndex === toIndex) {
         return;
       }
-      const next = store.tabs().slice();
-      moveItemInArray(next, fromIndex, toIndex);
-      patchState(store, { tabs: next });
+      patchState(store, { tabs: reordered(store.tabs(), fromIndex, toIndex) });
     },
 
     /* -------------------------------------------------------------------------- */

@@ -8,7 +8,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "check": "dprint fmt && eslint .",
-    "test": "tsx --test tests/**/*.test.ts",
+    "test": "node --import tsx --test \"tests/**/*.test.ts\" \"tests/**/*.test.mjs\"",
     "tauri": "node scripts/tauri.mjs"
   },
   "dependencies": {
