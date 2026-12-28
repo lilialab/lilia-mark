@@ -5,7 +5,7 @@ import { patchState, signalStore, withComputed, withMethods, withState } from '@
 import { applyAppFonts } from '@/theme/fonts';
 
 import { resolveLocale } from './i18n/resolve-locale';
-import { loadAppSettings, saveAppSettings } from './lib/tauri/storage';
+import { loadAppSettings, saveAppSettings, takeBootAppSettings } from './lib/tauri/storage';
 import type { AppLocalePreference, AppSettings } from './types/app-settings';
 
 function parseLocale(value: string): AppLocalePreference {
@@ -57,11 +57,20 @@ export const AppSettingsStore = signalStore(
     }
 
     return {
-      /** 从磁盘读取并应用到壳层 */
-      async load(): Promise<void> {
-        const settings = normalize(await loadAppSettings());
-        patchState(store, { settings });
-        applyToShell(settings);
+      /** 优先同步消费原生预注入设置，否则经 IPC 从磁盘读取 */
+      load(): void | Promise<void> {
+        const boot = takeBootAppSettings();
+        if (boot !== null) {
+          const settings = normalize(boot);
+          patchState(store, { settings });
+          applyToShell(settings);
+          return;
+        }
+        return loadAppSettings().then((raw) => {
+          const settings = normalize(raw);
+          patchState(store, { settings });
+          applyToShell(settings);
+        });
       },
 
       /** 整份写入（设置浮层提交草稿） */

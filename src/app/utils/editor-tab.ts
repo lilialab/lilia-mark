@@ -22,6 +22,11 @@ export function withSaved(tab: EditorTab): EditorTab {
   return { ...tab, dirty: false };
 }
 
+/** 标记为已挂载编辑器 */
+export function withMounted(tab: EditorTab): EditorTab {
+  return tab.mounted ? tab : { ...tab, mounted: true };
+}
+
 /** 触发 CM 重挂并清脏 / 磁盘标记；正文由挂载后读盘灌入 */
 export function withDiskReload(tab: EditorTab): EditorTab {
   return {
@@ -37,13 +42,15 @@ export function withoutDiskChange(tab: EditorTab): EditorTab {
   return { ...tab, diskChange: null };
 }
 
-/** 给匹配路径的 tab 打上磁盘变更（跳过未命名） */
+/** 给匹配路径的已挂载 tab 打上磁盘变更（跳过未命名与尚未读盘的后台 tab） */
 export function withDiskChange(
   tabs: EditorTab[],
   path: string,
   kind: DiskChangeKind,
 ): EditorTab[] {
   return tabs.map((tab) =>
-    tab.path !== null && sameFilePath(tab.path, path) ? { ...tab, diskChange: kind } : tab
+    tab.mounted && tab.path !== null && sameFilePath(tab.path, path)
+      ? { ...tab, diskChange: kind }
+      : tab
   );
 }

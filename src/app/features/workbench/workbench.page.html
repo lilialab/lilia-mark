@@ -33,69 +33,90 @@
     }
 
     @for (tab of workbenchStore.tabs(); track tab.id + ':' + tab.docEpoch) {
-      <div
-        class="absolute inset-0 min-h-0 overflow-hidden"
-        [class.z-10]="tab.id === workbenchStore.activeId()"
-        [class.invisible]="tab.id !== workbenchStore.activeId()"
-        [class.pointer-events-none]="tab.id !== workbenchStore.activeId()"
-        [attr.aria-hidden]="tab.id !== workbenchStore.activeId()"
-      >
-        <app-codemirror
-          class="h-full"
-          [tabId]="tab.id"
-          [path]="tab.path"
-          [languagePath]="languagePathFor(tab)"
-          [indentSize]="settingsStore.indentSize()"
-          [isBusy]="workbenchIo.isBusy(tab.id)"
-          [busyMessage]="workbenchIo.busyMessage(tab.id)"
-          (dirty)="onDirty(tab.id)"
-          (caretStatus)="onCaretStatus(tab.id, $event)"
-          (ready)="onReady(tab.id)"
-          (saveRequest)="workbenchIo.save()"
-          (pathResolved)="onPathResolved(tab.id, $event)"
-          (loadError)="onLoadError(tab.id, $event)"
-          (emptyPaste)="onEmptyPaste(tab.id, $event)"
-        />
-      </div>
+      @if (tab.mounted) {
+        <div
+          class="absolute inset-0 min-h-0 overflow-hidden"
+          [class.z-10]="tab.id === workbenchStore.activeId()"
+          [class.invisible]="tab.id !== workbenchStore.activeId()"
+          [class.pointer-events-none]="tab.id !== workbenchStore.activeId()"
+          [attr.aria-hidden]="tab.id !== workbenchStore.activeId()"
+        >
+          @defer (on immediate) {
+            <app-codemirror
+              #cmEditor
+              class="h-full"
+              [tabId]="tab.id"
+              [path]="tab.path"
+              [languagePath]="languagePathFor(tab)"
+              [indentSize]="settingsStore.indentSize()"
+              [isBusy]="workbenchIo.isBusy(tab.id)"
+              [busyMessage]="workbenchIo.busyMessage(tab.id)"
+              (dirty)="onDirty(tab.id)"
+              (caretStatus)="onCaretStatus(tab.id, $event)"
+              (ready)="onReady(tab.id)"
+              (saveRequest)="workbenchIo.save()"
+              (pathResolved)="onPathResolved(tab.id, $event)"
+              (loadError)="onLoadError(tab.id, $event)"
+              (emptyPaste)="onEmptyPaste(tab.id, $event)"
+            />
+          }
+        </div>
+      }
     }
 
     @if (workbenchStore.activeTab(); as activeTab) {
-      <app-preview-overlay
-        [open]="previewOpen()"
-        [languagePath]="languagePathFor(activeTab)"
-        [filePath]="activeTab.path"
-        [source]="previewSource()"
-        [openHtml]="openHtmlInBrowserFn"
-      />
+      @defer (when previewOpen(); prefetch on idle) {
+        <app-preview-overlay
+          [open]="previewOpen()"
+          [languagePath]="languagePathFor(activeTab)"
+          [filePath]="activeTab.path"
+          [source]="previewSource()"
+          [openHtml]="openHtmlInBrowserFn"
+        />
+      }
     }
 
     <app-file-drag-overlay [active]="fileDrag.active()" />
   </section>
 
-  <app-editor-status-bar />
+  @if (workbenchStore.activeTab() !== null && workbenchStore.caretStatus() !== null) {
+    @defer (on immediate) {
+      <app-editor-status-bar />
+    }
+  }
 
-  <app-settings-overlay [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
-  <app-shortcuts-overlay [open]="shortcutsOpen()" (closed)="shortcutsOpen.set(false)" />
-  <app-markdown-cheat-sheet-overlay
-    [open]="cheatSheetOpen()"
-    (closed)="cheatSheetOpen.set(false)"
-  />
-  <app-startup-timing-overlay
-    [open]="startupTimingOpen()"
-    (closed)="startupTimingOpen.set(false)"
-  />
+  @defer (when settingsOpen(); prefetch on idle) {
+    <app-settings-overlay [open]="settingsOpen()" (closed)="settingsOpen.set(false)" />
+  }
+  @defer (when shortcutsOpen(); prefetch on idle) {
+    <app-shortcuts-overlay [open]="shortcutsOpen()" (closed)="shortcutsOpen.set(false)" />
+  }
+  @defer (when cheatSheetOpen(); prefetch on idle) {
+    <app-markdown-cheat-sheet-overlay
+      [open]="cheatSheetOpen()"
+      (closed)="cheatSheetOpen.set(false)"
+    />
+  }
+  @defer (when startupTimingOpen(); prefetch on idle) {
+    <app-startup-timing-overlay
+      [open]="startupTimingOpen()"
+      (closed)="startupTimingOpen.set(false)"
+    />
+  }
 
   @if (confirmDialog.request(); as req) {
-    <app-confirm-dialog
-      [open]="true"
-      [title]="req.title"
-      [message]="req.message"
-      [primaryLabel]="req.primaryLabel"
-      [secondaryLabel]="req.secondaryLabel"
-      [closeLabel]="req.closeLabel"
-      (primary)="confirmDialog.finish('primary')"
-      (secondary)="confirmDialog.finish('secondary')"
-      (cancelled)="confirmDialog.finish('cancel')"
-    />
+    @defer (on immediate) {
+      <app-confirm-dialog
+        [open]="true"
+        [title]="req.title"
+        [message]="req.message"
+        [primaryLabel]="req.primaryLabel"
+        [secondaryLabel]="req.secondaryLabel"
+        [closeLabel]="req.closeLabel"
+        (primary)="confirmDialog.finish('primary')"
+        (secondary)="confirmDialog.finish('secondary')"
+        (cancelled)="confirmDialog.finish('cancel')"
+      />
+    }
   }
 </div>

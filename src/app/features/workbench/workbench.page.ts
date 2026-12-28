@@ -95,7 +95,7 @@ export class WorkbenchPage {
   private readonly updateCheck = inject(AppUpdateCheckService);
   private readonly transloco = inject(TranslocoService);
   private readonly injector = inject(Injector);
-  private readonly codemirrorEditors = viewChildren(CodemirrorEditor);
+  private readonly codemirrorEditors = viewChildren<CodemirrorEditor>('cmEditor');
 
   readonly settingsOpen = signal(false);
   readonly shortcutsOpen = signal(false);

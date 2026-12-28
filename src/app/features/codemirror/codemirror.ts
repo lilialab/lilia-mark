@@ -77,6 +77,7 @@ export class CodemirrorEditor implements OnDestroy {
   private languageCompartment: Compartment | null = null;
   private indentCompartment: Compartment | null = null;
   private hydrating = false;
+  private hydrateTask: Promise<void> = Promise.resolve();
 
   /** 读盘中；未命名保持 false（构造里读不了 required input，在 mount 里设） */
   readonly opening = signal(false);
@@ -157,6 +158,7 @@ export class CodemirrorEditor implements OnDestroy {
     languagePath: string,
     indentSize: number,
   ): Promise<FormatDocumentResult | null> {
+    await this.hydrateTask;
     const view = this.view;
     if (!view) {
       return null;
@@ -250,7 +252,7 @@ export class CodemirrorEditor implements OnDestroy {
       this.ready.emit();
     } else {
       this.opening.set(true);
-      void this.hydrate(view, path);
+      this.hydrateTask = this.hydrate(view, path);
     }
 
     void this.applyLanguage(view, this.languagePath(), languageCompartment);

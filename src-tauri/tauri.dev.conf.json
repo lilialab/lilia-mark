@@ -6,7 +6,11 @@
     "windows": [
       {
         "title": "LiliaMark Dev",
-        "theme": "Dark"
+        "width": 1100,
+        "height": 750,
+        "create": false,
+        "theme": "Dark",
+        "backgroundColor": "#24273a"
       }
     ]
   }

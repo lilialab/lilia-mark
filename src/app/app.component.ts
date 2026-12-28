@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
 
+import { WorkbenchPage } from '@/app/features/workbench/workbench.page';
 import { AppToastHost } from '@/app/shared/ui/app-toast-host';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, AppToastHost],
+  imports: [WorkbenchPage, AppToastHost],
   template: `
-    <router-outlet />
+    <app-workbench-page />
     <app-toast-host />
   `,
 })

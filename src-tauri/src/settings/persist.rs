@@ -41,16 +41,25 @@ fn settings_path(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(dir.join(SETTINGS_FILE))
 }
 
-/// 合法 JSON 对象 → 与默认合并后的设置；语法坏 / 非对象 / 字段类型不对 → None。
-fn parse_settings_json(text: &str) -> Option<AppSettings> {
+/// 合法 JSON 对象 → (与默认合并后的设置, 是否需要回写补齐/清理字段)；
+/// 语法坏 / 非对象 / 字段类型不对 → None。
+fn parse_settings_entry(text: &str) -> Option<(AppSettings, bool)> {
     let parsed: serde_json::Value = serde_json::from_str(text).ok()?;
     let obj = parsed.as_object()?;
     let mut merged = serde_json::to_value(AppSettings::default()).ok()?;
     let merged_obj = merged.as_object_mut()?;
+    let has_exact_keys =
+        obj.len() == merged_obj.len() && merged_obj.keys().all(|key| obj.contains_key(key));
     for (key, value) in obj {
         merged_obj.insert(key.clone(), value.clone());
     }
-    serde_json::from_value(merged).ok()
+    let settings = serde_json::from_value(merged).ok()?;
+    Some((settings, !has_exact_keys))
+}
+
+#[cfg(test)]
+fn parse_settings_json(text: &str) -> Option<AppSettings> {
+    parse_settings_entry(text).map(|(settings, _)| settings)
 }
 
 fn write_settings_file(path: &Path, settings: &AppSettings) -> Result<(), String> {
@@ -61,15 +70,20 @@ fn write_settings_file(path: &Path, settings: &AppSettings) -> Result<(), String
     fs::write(path, text).map_err(|error| error.to_string())
 }
 
-/// 读取设置；合并缺省后始终写回完整文件。
-pub(crate) fn load(app: AppHandle) -> Result<AppSettings, String> {
-    let path = settings_path(&app)?;
-    let settings = match fs::read_to_string(&path) {
-        Ok(text) => parse_settings_json(&text).unwrap_or_default(),
-        Err(_) => AppSettings::default(),
+fn load_from_path(path: &Path) -> Result<AppSettings, String> {
+    let (settings, needs_write) = match fs::read_to_string(path) {
+        Ok(text) => parse_settings_entry(&text).unwrap_or_else(|| (AppSettings::default(), true)),
+        Err(_) => (AppSettings::default(), true),
     };
-    write_settings_file(&path, &settings)?;
+    if needs_write {
+        write_settings_file(path, &settings)?;
+    }
     Ok(settings)
+}
+
+/// 读取设置；仅当无文件、坏 JSON 或缺省字段变化时才回写磁盘。
+pub(crate) fn load(app: AppHandle) -> Result<AppSettings, String> {
+    load_from_path(&settings_path(&app)?)
 }
 
 /// 将设置写入应用配置目录。
@@ -84,7 +98,10 @@ pub(crate) fn defaults() -> AppSettings {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_settings_json, AppSettings};
+    use std::fs;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    use super::{load_from_path, parse_settings_json, AppSettings};
 
     #[test]
     fn parse_valid_settings() {
@@ -156,5 +173,36 @@ mod tests {
         assert!(defaults.save_on_blur);
         assert!(!defaults.font_family.is_empty());
         assert!(defaults.untitled_extensions.iter().any(|ext| ext == "md"));
+    }
+
+    #[test]
+    fn load_from_path_skips_rewrite_when_complete() {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("time")
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!("lilia-mark-settings-test-{nanos}"));
+        let path = dir.join("settings.json");
+
+        // Missing file -> writes default once
+        let first = load_from_path(&path).expect("initial load");
+        assert_eq!(first, AppSettings::default());
+        let compact = serde_json::to_string(&first).expect("compact json");
+        fs::write(&path, &compact).expect("write compact complete settings");
+
+        // Complete valid JSON -> loads without rewriting pretty JSON
+        let loaded = load_from_path(&path).expect("second load");
+        assert_eq!(loaded, first);
+        assert_eq!(fs::read_to_string(&path).expect("read after load"), compact);
+
+        // Partial JSON -> merges defaults and writes back complete JSON
+        fs::write(&path, r#"{"fontSize":20}"#).expect("write partial settings");
+        let merged = load_from_path(&path).expect("merged load");
+        assert_eq!(merged.font_size, 20);
+        assert!(fs::read_to_string(&path)
+            .expect("rewritten file")
+            .contains("indentSize"));
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }

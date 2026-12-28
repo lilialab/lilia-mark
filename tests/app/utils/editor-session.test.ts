@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { resolveActiveTabId, workbenchSessionFromTabs } from '@/app/utils/editor-session';
+import {
+  resolveActiveTabId,
+  sameEditorSession,
+  workbenchSessionFromTabs,
+} from '@/app/utils/editor-session';
 
 describe('workbenchSessionFromTabs', () => {
   it('maps paths and active path in tab order', () => {
@@ -60,5 +64,31 @@ describe('resolveActiveTabId', () => {
     assert.equal(resolveActiveTabId(tabs, 'b.md'), '2');
     assert.equal(resolveActiveTabId(tabs, 'missing.md'), '1');
     assert.equal(resolveActiveTabId([], 'a.md'), null);
+  });
+});
+
+describe('sameEditorSession', () => {
+  it('compares ordered paths and activePath', () => {
+    assert.equal(
+      sameEditorSession(
+        { paths: ['a.md', 'b.md'], activePath: 'b.md' },
+        { paths: ['a.md', 'b.md'], activePath: 'b.md' },
+      ),
+      true,
+    );
+    assert.equal(
+      sameEditorSession(
+        { paths: ['a.md', 'b.md'], activePath: 'a.md' },
+        { paths: ['a.md', 'b.md'], activePath: 'b.md' },
+      ),
+      false,
+    );
+    assert.equal(
+      sameEditorSession(
+        { paths: ['a.md', 'b.md'], activePath: null },
+        { paths: ['b.md', 'a.md'], activePath: null },
+      ),
+      false,
+    );
   });
 });

@@ -46,6 +46,9 @@ export function markStartupUiReady() {
   }
   uiReadyMarked = true;
   startupMark('ui-ready');
+  if (wallMs['session-done'] !== undefined) {
+    void reportStartupTiming();
+  }
 }
 
 /** 本次冷启动已汇总的耗时行 */
@@ -62,7 +65,6 @@ export async function reportStartupTiming() {
   if (reported) {
     return;
   }
-  reported = true;
 
   const scriptMs = wallMs['script-start'];
   const uiMs = wallMs['ui-ready'];
@@ -70,6 +72,7 @@ export async function reportStartupTiming() {
   if (scriptMs === undefined || uiMs === undefined || sessionMs === undefined) {
     return;
   }
+  reported = true;
 
   const native = await getNativeStartupTiming();
   const processMs = native.processStartedMs;

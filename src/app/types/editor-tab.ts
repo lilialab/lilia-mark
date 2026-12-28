@@ -14,4 +14,6 @@ export interface EditorTab {
   diskChange: DiskChangeKind | null;
   /** 从磁盘重载时递增，用来重挂编辑器并清掉相对旧文件的撤销 */
   docEpoch: number;
+  /** 是否已挂载编辑器（恢复会话时仅活跃标签立即挂载，其余首次激活后保持 true） */
+  mounted: boolean;
 }

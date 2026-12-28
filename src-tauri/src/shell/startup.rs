@@ -1,15 +1,42 @@
-//! 冷启动：记下待打开路径；运行期 Ready / 系统 Opened。
+//! 冷启动：预注入设置/会话并建主窗；记下待打开路径；运行期 Ready / 系统 Opened。
 
-use tauri::{App, AppHandle, RunEvent};
+use serde::Serialize;
+use tauri::{App, AppHandle, Manager, RunEvent, WebviewWindowBuilder};
 
 use super::startup_timing::mark_window_visible;
 
-/// setup：Win/Linux 冷启动参数写入待打开路径。
+#[derive(Serialize)]
+struct BootPayload<S, E> {
+    settings: Option<S>,
+    session: Option<E>,
+}
+
+fn build_boot_script(app: &AppHandle) -> String {
+    let payload = BootPayload {
+        settings: crate::settings::load_app_settings(app.clone()).ok(),
+        session: crate::session::load_editor_session(app.clone()).ok(),
+    };
+    match serde_json::to_string(&payload) {
+        Ok(json) => format!("window.__LILIA_BOOT__={json};"),
+        Err(_) => String::new(),
+    }
+}
+
+/// setup：预注入首屏数据并建窗；Win/Linux 冷启动参数写入待打开路径。
 pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+    if app.get_webview_window("main").is_none()
+        && let Some(window_config) = app.config().app.windows.first()
+    {
+        let boot_script = build_boot_script(app.handle());
+        let mut builder = WebviewWindowBuilder::from_config(app.handle(), window_config)?;
+        if !boot_script.is_empty() {
+            builder = builder.initialization_script(&boot_script);
+        }
+        builder.build()?;
+    }
+
     #[cfg(any(windows, target_os = "linux"))]
     {
-        use tauri::Manager;
-
         use super::open_file::{paths_from_args, PendingOpenPath};
 
         if let Some(path) = paths_from_args(std::env::args()).into_iter().next() {
@@ -17,8 +44,6 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
                 .set(path.to_string_lossy().into_owned());
         }
     }
-    #[cfg(not(any(windows, target_os = "linux")))]
-    let _ = app;
 
     Ok(())
 }

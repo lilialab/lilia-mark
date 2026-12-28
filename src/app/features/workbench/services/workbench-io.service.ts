@@ -266,6 +266,10 @@ export class WorkbenchIoService {
       this.appToast.error(this.transloco.translate('toast.formatUnsupported'));
       return;
     }
+    if (!tab.mounted) {
+      this.workbenchStore.mountTab(tab.id);
+      await this.host.waitForEditor(tab.id);
+    }
     await this.runFormat(tab.id, languagePath, this.settingsStore.indentSize(), true);
   }
 

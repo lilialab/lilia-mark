@@ -1,7 +1,12 @@
 import { effect, inject, Injectable, signal } from '@angular/core';
 
-import { loadEditorSession, saveEditorSession } from '@/app/lib/tauri/storage';
-import { workbenchSessionFromTabs } from '@/app/utils/editor-session';
+import {
+  loadEditorSession,
+  saveEditorSession,
+  takeBootEditorSession,
+} from '@/app/lib/tauri/storage';
+import type { EditorSession } from '@/app/types/editor-session';
+import { sameEditorSession, workbenchSessionFromTabs } from '@/app/utils/editor-session';
 import { reportStartupTiming, startupMark } from '@/app/utils/startup-timing';
 
 import { WorkbenchStore } from '../workbench.store';
@@ -13,6 +18,7 @@ import { WorkbenchStore } from '../workbench.store';
 @Injectable()
 export class WorkbenchSessionService {
   private readonly workbenchStore = inject(WorkbenchStore);
+  private lastSaved: EditorSession | null = null;
 
   /** 已恢复（或跳过）；此前不写盘、不显示空态 */
   readonly ready = signal(false);
@@ -22,23 +28,39 @@ export class WorkbenchSessionService {
     this.persistOnChange();
   }
 
-  /** 启动读盘恢复标签；完成后才允许空态与会话写盘。 */
-  private async restore(): Promise<void> {
+  /** 启动恢复标签：有预注入快照时同步完成，无需等待 IPC 往返。 */
+  private restore(): void {
+    const boot = takeBootEditorSession();
+    if (boot !== null) {
+      this.lastSaved = boot;
+      this.workbenchStore.restoreFromSession(boot);
+      this.finishRestore();
+      return;
+    }
+    void this.restoreAsync();
+  }
+
+  private async restoreAsync(): Promise<void> {
     try {
       const session = await loadEditorSession();
+      this.lastSaved = session;
       this.workbenchStore.restoreFromSession(session);
     } catch (error) {
       console.error(error);
     } finally {
-      this.ready.set(true);
-      startupMark('session-done');
-      void reportStartupTiming();
+      this.finishRestore();
     }
+  }
+
+  private finishRestore(): void {
+    this.ready.set(true);
+    startupMark('session-done');
+    void reportStartupTiming();
   }
 
   /**
    * 会话落盘：依赖 `ready` + `tabs` + `activeId`。
-   * 恢复完成前不写；之后标签增删/排序/切换/路径变化都会保存（未命名不入 paths）。
+   * 恢复完成前或与磁盘内容一致时不写；变更后才保存（未命名不入 paths）。
    */
   private persistOnChange(): void {
     effect(() => {
@@ -49,6 +71,10 @@ export class WorkbenchSessionService {
         this.workbenchStore.tabs(),
         this.workbenchStore.activeId(),
       );
+      if (this.lastSaved !== null && sameEditorSession(session, this.lastSaved)) {
+        return;
+      }
+      this.lastSaved = session;
       void saveEditorSession(session);
     });
   }

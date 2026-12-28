@@ -227,6 +227,10 @@ pub(crate) fn sync(
     state: &FileWatchState,
     paths: Vec<String>,
 ) -> Result<(), String> {
+    if paths.is_empty() && state.debouncer.lock().map_err(|e| e.to_string())?.is_none() {
+        return Ok(());
+    }
+
     ensure_debouncer(app, state)?;
 
     let next_files: HashSet<PathBuf> = paths

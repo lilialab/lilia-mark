@@ -7,6 +7,7 @@ import {
   updateTab,
   withDiskChange,
   withDiskReload,
+  withMounted,
   withoutDiskChange,
   withSaved,
 } from '@/app/utils/editor-tab';
@@ -19,6 +20,7 @@ function tab(overrides: Partial<EditorTab> = {}): EditorTab {
     dirty: false,
     diskChange: null,
     docEpoch: 0,
+    mounted: true,
     ...overrides,
   };
 }
@@ -41,6 +43,16 @@ describe('updateTab', () => {
 describe('withSaved', () => {
   it('clears dirty', () => {
     assert.equal(withSaved(tab({ dirty: true })).dirty, false);
+  });
+});
+
+describe('withMounted', () => {
+  it('marks unmounted tab as mounted and preserves mounted reference', () => {
+    const unmounted = tab({ mounted: false });
+    assert.equal(withMounted(unmounted).mounted, true);
+
+    const mounted = tab({ mounted: true });
+    assert.equal(withMounted(mounted), mounted);
   });
 });
 
@@ -73,6 +85,12 @@ describe('withDiskChange', () => {
 
   it('skips untitled tabs', () => {
     const tabs = [tab({ id: 'a', path: null })];
+    const next = withDiskChange(tabs, 'C:\\Docs\\note.md', 'modify');
+    assert.equal(next[0]?.diskChange, null);
+  });
+
+  it('skips unmounted background tabs', () => {
+    const tabs = [tab({ id: 'a', path: 'C:\\Docs\\note.md', mounted: false })];
     const next = withDiskChange(tabs, 'C:\\Docs\\note.md', 'modify');
     assert.equal(next[0]?.diskChange, null);
   });

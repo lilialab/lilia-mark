@@ -16,7 +16,9 @@
         "width": 1100,
         "height": 750,
         "visible": false,
-        "theme": "Dark"
+        "create": false,
+        "theme": "Dark",
+        "backgroundColor": "#24273a"
       }
     ],
     "security": {

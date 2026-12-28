@@ -12,6 +12,7 @@ import {
   updateTab,
   withDiskChange,
   withDiskReload,
+  withMounted,
   withoutDiskChange,
   withSaved,
 } from '@/app/utils/editor-tab';
@@ -34,12 +35,15 @@ function nextStateAfterClose(
   if (index < 0) {
     return null;
   }
-  const next = tabs.filter((tab) => tab.id !== id);
+  const filtered = tabs.filter((tab) => tab.id !== id);
   let nextActive = activeId;
   if (activeId === id) {
-    const neighbor = next[index] ?? next[index - 1] ?? null;
+    const neighbor = filtered[index] ?? filtered[index - 1] ?? null;
     nextActive = neighbor?.id ?? null;
   }
+  const next = nextActive === null
+    ? filtered
+    : updateTab(filtered, nextActive, withMounted);
   return { tabs: next, activeId: nextActive };
 }
 
@@ -75,6 +79,7 @@ export const WorkbenchStore = signalStore(
         dirty: false,
         diskChange: null,
         docEpoch: 0,
+        mounted: true,
       };
       patchState(store, {
         tabs: [...store.tabs(), tab],
@@ -89,7 +94,13 @@ export const WorkbenchStore = signalStore(
         tab.path !== null && sameFilePath(tab.path, path)
       );
       if (existing) {
-        patchState(store, { activeId: existing.id, caretStatus: null });
+        patchState(store, {
+          tabs: existing.mounted
+            ? store.tabs()
+            : updateTab(store.tabs(), existing.id, withMounted),
+          activeId: existing.id,
+          caretStatus: null,
+        });
         return;
       }
       const tab: EditorTab = {
@@ -99,6 +110,7 @@ export const WorkbenchStore = signalStore(
         dirty: false,
         diskChange: null,
         docEpoch: 0,
+        mounted: true,
       };
       patchState(store, {
         tabs: [...store.tabs(), tab],
@@ -107,19 +119,24 @@ export const WorkbenchStore = signalStore(
       });
     },
 
-    /** 启动恢复：仅已落盘路径；未命名不入会话 */
+    /** 启动恢复：仅已落盘路径；仅活跃 tab 首屏挂载，其余首次激活时再挂载 */
     restoreFromSession(session: EditorSession): void {
-      const tabs: EditorTab[] = session.paths.map((path) => ({
+      const rawTabs: EditorTab[] = session.paths.map((path) => ({
         id: createTabId(),
         path,
         untitledExt: DEFAULT_UNTITLED_EXT,
         dirty: false,
         diskChange: null,
         docEpoch: 0,
+        mounted: false,
       }));
+      const activeId = resolveActiveTabId(rawTabs, session.activePath);
+      const tabs = activeId === null
+        ? rawTabs
+        : updateTab(rawTabs, activeId, withMounted);
       patchState(store, {
         tabs,
-        activeId: resolveActiveTabId(tabs, session.activePath),
+        activeId,
         caretStatus: null,
       });
     },
@@ -148,13 +165,29 @@ export const WorkbenchStore = signalStore(
     /* -------------------------------------------------------------------------- */
 
     setActive(id: string): void {
-      if (!store.tabs().some((tab) => tab.id === id)) {
+      const target = store.tabs().find((tab) => tab.id === id);
+      if (!target) {
         return;
       }
-      if (store.activeId() === id) {
+      if (store.activeId() === id && target.mounted) {
         return;
       }
-      patchState(store, { activeId: id, caretStatus: null });
+      patchState(store, {
+        tabs: target.mounted ? store.tabs() : updateTab(store.tabs(), id, withMounted),
+        activeId: id,
+        caretStatus: null,
+      });
+    },
+
+    /** 按需挂载后台标签（如右键格式化未激活标签） */
+    mountTab(id: string): void {
+      const target = store.tabs().find((tab) => tab.id === id);
+      if (!target || target.mounted) {
+        return;
+      }
+      patchState(store, {
+        tabs: updateTab(store.tabs(), id, withMounted),
+      });
     },
 
     /** 标签拖拽排序（CDK previousIndex → currentIndex） */

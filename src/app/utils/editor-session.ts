@@ -22,6 +22,14 @@ export function workbenchSessionFromTabs(
   };
 }
 
+/** 判断两份持久化会话是否一致（避免恢复后无变更重复写盘） */
+export function sameEditorSession(a: EditorSession, b: EditorSession): boolean {
+  if (a.activePath !== b.activePath || a.paths.length !== b.paths.length) {
+    return false;
+  }
+  return a.paths.every((path, index) => path === b.paths[index]);
+}
+
 /** 恢复后选定激活标签：优先会话路径，否则第一个 */
 export function resolveActiveTabId(
   tabs: TabPath[],

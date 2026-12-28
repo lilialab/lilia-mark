@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { effect, inject, Injectable, Injector, signal } from '@angular/core';
 
 import type { CodemirrorEditor } from '@/app/features/codemirror/codemirror';
 import type { FormatDocumentResult } from '@/app/features/codemirror/extensions/format-document';
@@ -10,6 +10,7 @@ import type { EditorCaretStatus } from '@/app/utils/editor-status';
  */
 @Injectable()
 export class CodemirrorHostService {
+  private readonly injector = inject(Injector);
   private readonly editors = signal<readonly CodemirrorEditor[]>([]);
 
   /** 与 page 的 viewChildren(CodemirrorEditor) 对齐 */
@@ -19,6 +20,29 @@ export class CodemirrorHostService {
 
   private editorOf(tabId: string): CodemirrorEditor | undefined {
     return this.editors().find((editor) => editor.tabId() === tabId);
+  }
+
+  /** 等待懒挂载 / @defer 的编辑器实例注册完成 */
+  waitForEditor(tabId: string): Promise<boolean> {
+    if (this.editorOf(tabId)) {
+      return Promise.resolve(true);
+    }
+    return new Promise<boolean>((resolve) => {
+      const timer = window.setTimeout(() => {
+        ref.destroy();
+        resolve(false);
+      }, 2000);
+      const ref = effect(
+        () => {
+          if (this.editorOf(tabId)) {
+            window.clearTimeout(timer);
+            ref.destroy();
+            resolve(true);
+          }
+        },
+        { injector: this.injector },
+      );
+    });
   }
 
   /** 读正文；未挂载为 null */
