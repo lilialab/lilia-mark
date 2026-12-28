@@ -1,8 +1,8 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { getVersion } from '@tauri-apps/api/app';
 
+import { AppEnvStore } from '@/app/app-env.store';
 import { AppSettingsStore } from '@/app/app-settings.store';
 import { AppButton } from '@/app/shared/directives/app-button';
 import { AppModal } from '@/app/shared/ui/app-modal';
@@ -29,6 +29,7 @@ export class SettingsOverlay {
   readonly open = input.required<boolean>();
   readonly closed = output<void>();
 
+  readonly appEnvStore = inject(AppEnvStore);
   private readonly settingsStore = inject(AppSettingsStore);
   private readonly transloco = inject(TranslocoService);
   private readonly appToast = inject(AppToast);
@@ -40,7 +41,6 @@ export class SettingsOverlay {
 
   readonly draft = signal<SettingsFormDraft | null>(null);
   readonly saving = signal(false);
-  readonly version = signal<string | null>(null);
 
   readonly localeOptions = [
     { value: 'system' as const, labelKey: 'settings.languageSystem' },
@@ -59,33 +59,6 @@ export class SettingsOverlay {
       }
       const { untitledExtensions: _ext, ...form } = stored;
       this.draft.set(form);
-    });
-
-    effect((onCleanup) => {
-      if (!this.open()) {
-        return;
-      }
-
-      let cancelled = false;
-
-      async function loadVersion(setVersion: (value: string | null) => void): Promise<void> {
-        try {
-          const next = await getVersion();
-          if (!cancelled) {
-            setVersion(next);
-          }
-        } catch {
-          if (!cancelled) {
-            setVersion(null);
-          }
-        }
-      }
-
-      void loadVersion((value) => this.version.set(value));
-
-      onCleanup(() => {
-        cancelled = true;
-      });
     });
   }
 

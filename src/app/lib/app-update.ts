@@ -1,5 +1,3 @@
-import { getVersion } from '@tauri-apps/api/app';
-
 import { errorMessage } from '@/app/utils/error-message';
 import { isNewerSemver } from '@/app/utils/semver';
 
@@ -29,9 +27,7 @@ interface GithubLatestRelease {
  * 查询 GitHub Latest Release，与当前应用版本比较。
  * 网络失败或响应异常时返回 `unavailable`（自动检查应静默）。
  */
-export async function checkAppUpdate(): Promise<AppUpdateResult> {
-  const currentVersion = await getVersion();
-
+export async function checkAppUpdate(currentVersion: string): Promise<AppUpdateResult> {
   let response: Response;
   try {
     response = await fetch(RELEASES_API_URL, {

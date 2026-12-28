@@ -95,7 +95,7 @@
     </app-settings-section>
   }
 
-  @if (version(); as ver) {
+  @if (appEnvStore.version(); as ver) {
     <p class="text-center text-xs text-(--app-muted)">
       {{ 'settings.version' | transloco: { version: ver } }}
     </p>

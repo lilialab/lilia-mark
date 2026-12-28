@@ -1,6 +1,7 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 
+import { AppEnvStore } from '@/app/app-env.store';
 import { type AppUpdateResult, checkAppUpdate } from '@/app/lib/app-update';
 import { openExternalUrl } from '@/app/lib/tauri/opener';
 import { AppToast } from '@/app/shared/ui/app-toast';
@@ -18,6 +19,7 @@ export interface AvailableAppUpdate {
  */
 @Injectable()
 export class AppUpdateCheckService {
+  private readonly appEnvStore = inject(AppEnvStore);
   private readonly appToast = inject(AppToast);
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
@@ -56,12 +58,12 @@ export class AppUpdateCheckService {
 
   /** 自动检查：只同步角标，失败静默 */
   private async checkAuto(): Promise<void> {
-    this.syncAvailable(await checkAppUpdate());
+    this.syncAvailable(await this.queryUpdate());
   }
 
   /** 手动检查：同步角标；已最新 / 失败 toast（有更新只点亮角标） */
   private async checkManual(): Promise<void> {
-    const result = await checkAppUpdate();
+    const result = await this.queryUpdate();
     this.syncAvailable(result);
 
     if (result.status === 'update-available') {
@@ -81,6 +83,14 @@ export class AppUpdateCheckService {
       this.transloco.translate('toast.updateCheckFailed'),
       result.reason,
     );
+  }
+
+  private async queryUpdate(): Promise<AppUpdateResult> {
+    const currentVersion = await this.appEnvStore.loadVersion();
+    if (currentVersion === null) {
+      return { status: 'unavailable', reason: 'version unavailable' };
+    }
+    return checkAppUpdate(currentVersion);
   }
 
   /** 有更新 → 点亮角标；已最新 → 清掉；不可用则不动 */
